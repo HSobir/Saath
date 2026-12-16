@@ -3,225 +3,434 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#09090b">
 <title>Planetary Hours – Maldives</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
+  /* ===== Design tokens (shadcn "zinc" dark + gold brand) ===== */
   :root{
-    --bg:#0b1020; --card:#131a2e; --card2:#18213a; --line:#243052;
-    --text:#e8ecf6; --muted:#8e9ab8; --accent:#f5b942; --accent2:#5fb3ff;
-    --ok:#4ade80; --radius:14px;
+    --background:#09090b; --card:#111114; --card-2:#18181c; --popover:#131316;
+    --border:#27272a; --input:#2e2e33; --ring:#f5b942;
+    --fg:#fafafa; --muted:#a1a1aa; --muted-2:#71717a;
+    --primary:#f5b942; --primary-fg:#1c1400;
+    --good:#4ade80; --bad:#f87171; --mixed:#a1a1aa;
+    --radius:14px; --radius-sm:10px;
+    --shadow:0 1px 0 #ffffff08 inset, 0 10px 30px -12px #000c;
+    --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --font-ar:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+    /* legacy aliases used by generated markup */
+    --text:var(--fg); --line:var(--border); --accent:var(--primary); --card2:var(--card-2);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
-  body{padding:env(safe-area-inset-top) 0 40px}
-  .wrap{max-width:760px;margin:0 auto;padding:16px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
-  header h1{font-size:1.15rem;margin:0;letter-spacing:.3px}
-  header .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem;text-align:right}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
-  .card h2{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px;font-weight:600}
-
-  /* Now card */
-  .now{display:flex;gap:16px;align-items:center}
-  .sym{width:84px;height:84px;flex:0 0 84px;border-radius:50%;display:grid;place-items:center;
-    font-size:44px;background:radial-gradient(circle at 35% 30%,#ffffff22,#00000000 60%),var(--pc,#333);
-    box-shadow:0 0 30px -4px var(--pc,#333)}
-  .now .name{font-size:1.9rem;font-weight:700;line-height:1.1}
-  .now .ar{font-size:1.35rem;color:var(--accent);margin-top:2px;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif}
-  .now .sub{color:var(--muted);margin-top:4px}
-  .bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:14px 0 6px}
-  .bar>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%}
-  .row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
-  .next{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .next b{color:var(--text)}
-  .count{font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:700;color:var(--accent)}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:.82rem;color:var(--muted)}
-  .chip b{color:var(--text);font-weight:600}
-
-  /* Controls */
-  label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 4px}
-  select,input,button{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);
-    border-radius:10px;padding:9px 10px;width:100%}
-  button{cursor:pointer;width:auto;padding:9px 14px}
-  button:hover{border-color:var(--accent2)}
-  button.primary{background:var(--accent);color:#1a1300;border-color:var(--accent);font-weight:600}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-  .full{grid-column:1/-1}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;background:var(--background);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5}
+  body{min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+    background:radial-gradient(1200px 500px at 50% -200px,#f5b94214,transparent 60%),var(--background)}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
   .hide{display:none!important}
-  .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
-  .seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:7px 8px;border-radius:8px}
-  .seg button.on{background:var(--line);color:var(--text)}
-  .note{font-size:.8rem;color:var(--muted);margin-top:8px}
+  :focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:8px}
 
-  /* Table */
-  .tbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-  .tbar input{width:auto;flex:1;min-width:150px}
-  .sunline{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.88rem;margin-bottom:10px}
-  .sunline b{color:var(--text)}
-  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
-  th{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-  td.n{color:var(--muted);width:34px}
-  td.t{white-space:nowrap}
-  td .p{display:inline-flex;align-items:center;gap:8px}
-  td .dot{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:15px;background:var(--pc)}
-  td .tar{color:var(--muted);font-family:"Amiri","Noto Naskh Arabic",serif;margin-left:4px}
-  tr.cur td{background:#f5b94218}
-  tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
-  tr.past td{opacity:.55}
+  /* ===== Header ===== */
+  .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:#09090bcc;border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+  .topbar .wrap{display:flex;align-items:center;gap:12px;height:58px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  .logo{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:0 0 32px;
+    background:linear-gradient(145deg,#f5b942,#d08b14);color:#1c1400;font-weight:800;box-shadow:0 0 18px -4px #f5b942aa}
+  .brand h1{font-size:1rem;margin:0;line-height:1.1;font-weight:650;letter-spacing:-.01em}
+  .brand small{display:block;color:var(--muted);font-size:.75rem;font-weight:400}
+  .place-btn{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 12px;border-radius:99px;
+    border:1px solid var(--border);background:var(--card);color:var(--fg);cursor:pointer;font:inherit;font-size:.82rem}
+  .place-btn:hover{background:var(--card-2)}
+  .place-btn .clk{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .place-btn .gear{opacity:.8}
 
-  /* Moon */
-  .steps{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-variant-numeric:tabular-nums;margin:6px 0 12px}
-  .steps div:nth-child(odd){color:var(--muted)}
-  .res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px}
-  .box .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-  .box .v{font-size:1.15rem;font-weight:700;margin-top:2px}
-  .box .s{font-size:.82rem;color:var(--muted)}
-  .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:99px;
-    color:var(--nc);background:color-mix(in srgb,var(--nc) 15%,transparent);border:1px solid color-mix(in srgb,var(--nc) 40%,transparent);white-space:nowrap}
-  .fortune{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card2);border-left:3px solid var(--nc)}
-  .fortune .rk{font-weight:700;color:var(--nc)}
-  .fortune div{font-size:.88rem;margin-top:3px}
+  /* ===== Bottom tab bar ===== */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--border);
+    background:#0c0c0fe6;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar .inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+  .tabbar button{background:none;border:0;color:var(--muted-2);font:inherit;font-size:.72rem;font-weight:600;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;letter-spacing:.02em}
+  .tabbar button .ic{font-size:1.25rem;line-height:1;transition:transform .2s}
+  .tabbar button.on{color:var(--primary)}
+  .tabbar button.on .ic{transform:translateY(-1px) scale(1.08)}
+  .tabbar button.on::before{content:'';width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--primary);margin:-9px 0 6px}
+  .tabbar button:not(.on)::before{content:'';height:3px;margin:-9px 0 6px}
+
+  /* ===== Page header in each tab ===== */
+  .page-h{margin:22px 2px 14px}
+  .page-h h2{margin:0;font-size:1.45rem;letter-spacing:-.02em;font-weight:700}
+  .page-h p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+
+  /* ===== Card ===== */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+  .card-h h3{margin:0;font-size:.95rem;font-weight:650;letter-spacing:-.01em}
+  .card-h .desc{color:var(--muted);font-size:.8rem}
+  .note{font-size:.8rem;color:var(--muted);margin-top:10px;line-height:1.5}
+
+  /* ===== Form controls ===== */
+  label{display:block;font-size:.8rem;font-weight:550;color:var(--fg);margin:0 0 6px}
+  input,select{font:inherit;color:var(--fg);background:var(--background);border:1px solid var(--input);
+    border-radius:var(--radius-sm);height:40px;padding:0 12px;width:100%;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px #f5b94233}
+  input[type=time],input[type=date]{color-scheme:dark}
+  .btn{font:inherit;font-size:.88rem;font-weight:600;height:40px;padding:0 14px;border-radius:var(--radius-sm);cursor:pointer;
+    border:1px solid var(--input);background:var(--card);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  .btn:hover{background:var(--card-2)}
+  .btn.primary{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.icon{width:40px;padding:0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .full{grid-column:1/-1}
+  .seg{display:flex;background:var(--background);border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;font-weight:600;padding:7px 8px;border-radius:7px;cursor:pointer}
+  .seg button.on{background:var(--card-2);color:var(--fg);box-shadow:0 1px 2px #0008,0 0 0 1px var(--border)}
+
+  /* ===== Badges ===== */
+  .tag{display:inline-flex;align-items:center;font-size:.7rem;font-weight:650;letter-spacing:.02em;padding:2px 8px;border-radius:99px;
+    color:var(--nc);background:color-mix(in srgb,var(--nc) 12%,transparent);border:1px solid color-mix(in srgb,var(--nc) 35%,transparent);white-space:nowrap;line-height:1.5}
+  .chip{display:inline-flex;gap:6px;align-items:center;background:var(--card-2);border:1px solid var(--border);border-radius:99px;padding:4px 11px;font-size:.8rem;color:var(--muted)}
+  .chip b{color:var(--fg);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* ===== NOW: hero dial ===== */
+  .hero{padding:8px 18px 18px}
+  .dial-wrap{position:relative;width:min(330px,86vw);aspect-ratio:1;margin:8px auto 4px}
+  .dial-wrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .dial-center{position:absolute;inset:22%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:radial-gradient(circle at 50% 35%,#ffffff0a,transparent 70%),var(--card);border:1px solid var(--border)}
+  .sym{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#fff;
+    background:radial-gradient(circle at 35% 30%,#ffffff40,transparent 60%),var(--pc,#444);box-shadow:0 0 34px -2px var(--pc,#444)}
+  .now-title{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:650;margin:8px 0 0}
+  .name{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;line-height:1.15}
+  .ar{font-family:var(--font-ar);color:var(--primary);font-size:1.2rem;line-height:1.1}
+  .count{font-variant-numeric:tabular-nums;font-weight:700;font-size:.95rem;color:var(--fg);margin-top:4px}
+  .count small{color:var(--muted);font-weight:500;font-size:.72rem}
+  .sub-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;color:var(--muted)}
+  .star{color:var(--primary);margin-left:4px;text-shadow:0 0 10px #f5b94299}
+
+  .fortune{margin-top:14px;padding:12px 14px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--nc) 7%,var(--card-2));
+    border:1px solid color-mix(in srgb,var(--nc) 25%,var(--border))}
+  .fortune .rk{font-weight:700;color:var(--nc);font-size:.9rem}
+  .fortune div{font-size:.88rem;margin-top:4px;color:var(--fg)}
   .fortune .av{color:var(--muted)}
-  tr td.nat{width:10px;padding:0}
-  tr td.nat i{display:block;width:4px;height:26px;border-radius:2px;background:var(--nc)}
-  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:10px}
-  .legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--nc);margin-right:5px}
-  footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
+  .bar{height:6px;background:var(--card-2);border-radius:99px;overflow:hidden;margin:16px 0 6px}
+  .bar>div{height:100%;background:linear-gradient(90deg,#5fb3ff,var(--primary));width:0%;border-radius:99px;transition:width .6s}
+  .row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+  .next{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin-top:14px;border-radius:var(--radius-sm);
+    background:var(--card-2);border:1px solid var(--border);font-size:.9rem}
+  .next .k{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:650}
+  .next b{font-weight:650}
+  .next .countdown{font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:750;color:var(--primary)}
+  .mynext{font-size:.88rem;color:var(--muted)}
+  .mynext:empty{display:none}
+  .mynext b{color:var(--primary)}
+  .mynext-card{display:flex;gap:10px;align-items:center;padding:12px 14px;margin-top:10px;border-radius:var(--radius-sm);border:1px dashed #f5b94255;background:#f5b9420a}
+  .mynext-card:has(.mynext:empty){display:none}
+
+  /* ===== Hours table ===== */
+  .tbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+  .tbar input{flex:1;min-width:0}
+  .sunline{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .stat{background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px}
+  .stat span{display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .stat b{font-variant-numeric:tabular-nums;font-size:.98rem}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--border)}
+  th{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  tbody tr:last-child td{border-bottom:0}
+  td.n{color:var(--muted-2);width:30px}
+  td.t{white-space:nowrap;color:var(--muted)}
+  td .p{display:inline-flex;align-items:center;gap:9px}
+  td .dot,.dot{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:inline-grid;place-items:center;font-size:15px;color:#fff;background:var(--pc)}
+  td .tar,.tar{color:var(--muted);font-family:var(--font-ar);margin-left:4px}
+  tr.cur td{background:#f5b94212}
+  tr.cur td.t{color:var(--fg);font-weight:600}
+  tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
+  tr.past td{opacity:.45}
+  tr td.nat{width:10px;padding:0 4px 0 0}
+  tr td.nat i{display:block;width:4px;height:24px;border-radius:2px;background:var(--nc)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:12px}
+  .legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--nc);margin-right:6px}
+
+  /* ===== Result boxes ===== */
+  .res,.me-res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .me-res{margin-top:14px}
+  .box{background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px}
+  .box .k{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:650}
+  .box .v{font-size:1.08rem;font-weight:700;margin-top:4px}
+  .box .s{font-size:.8rem;color:var(--muted);margin-top:2px}
+  .me-res .box .v .sy{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pc);font-size:15px;color:#fff;margin-right:6px;vertical-align:-6px}
+  .steps{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-variant-numeric:tabular-nums;margin:14px 0;padding:12px 14px;
+    background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.9rem}
+  .steps:empty{display:none}
+  .steps div:nth-child(odd){color:var(--muted)}
+
+  /* ===== Me ===== */
+  .me-grid{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:12px}
+  .ar-in{direction:rtl;font-family:var(--font-ar);font-size:1.15rem}
+  .born{margin-top:14px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--card-2);border:1px solid var(--border);font-size:.86rem;color:var(--muted)}
+  .born:empty{display:none}
+  .born b{color:var(--fg)}
+
+  /* ===== Reference ===== */
+  .letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+  .lt{background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 4px;text-align:center;transition:border-color .2s,background .2s}
+  .lt .a{font-family:var(--font-ar);font-size:1.9rem;line-height:1.25;color:var(--primary)}
+  .lt .v{font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums}
+  .lt .nm{font-size:.72rem;color:var(--muted)}
+  .lt.hit{border-color:var(--primary);background:#f5b94214}
+  .months .lt .a{font-size:1.1rem}
+  .mnemo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;direction:rtl}
+  .mnemo span{background:var(--card-2);border:1px solid var(--border);border-radius:99px;padding:3px 12px;font-family:var(--font-ar);font-size:1.15rem}
+  .mnemo span small{font-family:var(--font);font-size:.68rem;color:var(--muted);margin-right:6px}
+  .ab-break{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;direction:rtl}
+  .ab-break:empty{display:none}
+  .ab-break span{background:var(--card-2);border:1px solid var(--border);border-radius:8px;padding:4px 8px;text-align:center;min-width:46px}
+  .ab-break b{display:block;font-family:var(--font-ar);font-size:1.3rem;color:var(--primary)}
+  .ab-break i{font-style:normal;font-size:.78rem;color:var(--muted)}
+  .ab-break span.x{opacity:.4}
+  .chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chips2 span{direction:ltr;unicode-bidi:isolate;background:var(--card-2);border:1px solid var(--border);border-radius:8px;padding:2px 8px;font-size:.84rem}
+  bdi{font-family:var(--font-ar);font-size:1.05em}
+  table.ref .tag{white-space:normal}
+  table.ref td .ar2,.ar2{font-family:var(--font-ar);color:var(--primary);margin-left:6px}
+
+  /* ===== Settings dialog (sheet) ===== */
+  dialog{border:1px solid var(--border);background:var(--popover);color:var(--fg);border-radius:18px 18px 0 0;padding:0;
+    width:100%;max-width:560px;margin:auto auto 0;box-shadow:0 -20px 60px #000c}
+  dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+  dialog[open]{animation:sheet .22s ease-out}
+  @keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border)}
+  .sheet-h h3{margin:0;font-size:1.05rem}
+  .sheet-b{padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom));max-height:75vh;overflow:auto}
+  .grabber{width:40px;height:4px;border-radius:9px;background:var(--border);margin:8px auto 0}
+  @media (min-width:640px){ dialog{border-radius:18px;margin:auto} }
+
+  footer{color:var(--muted-2);font-size:.75rem;text-align:center;margin:22px 0 10px}
+
   @media (max-width:520px){
-    .grid,.res{grid-template-columns:1fr}
+    .grid,.res,.me-res{grid-template-columns:1fr}
     .grid3{grid-template-columns:1fr 1fr}
-    .now .name{font-size:1.6rem}
-    .sym{width:70px;height:70px;flex-basis:70px;font-size:36px}
+    .me-grid{grid-template-columns:1fr 1fr}
+    .me-grid .wide{grid-column:1/-1}
+    .me-grid > :nth-child(1){order:1} .me-grid > :nth-child(3){order:2} .me-grid > :nth-child(2){order:3}
+    .me-grid > :nth-child(4){order:4} .me-grid > :nth-child(6){order:5} .me-grid > :nth-child(5){order:6}
+    .me-res{grid-template-columns:1fr}
+    .sunline{grid-template-columns:1fr 1fr}
     td .en2{display:none}
-    th,td{padding:8px 4px}
+    th,td{padding:9px 5px}
+    .place-btn .pname{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .brand small{display:none}
   }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>☉ Planetary Hours <span style="color:var(--muted);font-weight:400">· Sāʿāt</span></h1>
-    <div class="clock"><div id="clock">--:--:--</div><div id="placeName" style="font-size:.8rem"></div></div>
-  </header>
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">☉</div>
+      <div><h1>Planetary Hours</h1><small>Sāʿāt · al-kawākib al-sabʿa</small></div>
+    </div>
+    <button class="place-btn" id="openSettings" aria-label="Location and settings">
+      <span class="clk" id="clock">--:--:--</span>
+      <span class="pname" id="placeName"></span>
+      <span class="gear" aria-hidden="true">⚙</span>
+    </button>
+  </div>
+</div>
 
-  <!-- NOW -->
-  <section class="card" id="nowCard">
-    <h2 id="nowTitle">Current hour</h2>
-    <div class="now">
-      <div class="sym" id="nowSym">☉</div>
-      <div>
-        <div class="name" id="nowName">—</div>
-        <div class="ar" id="nowAr"></div>
-        <div class="sub" id="nowSub"></div>
-      </div>
-    </div>
-    <div class="fortune" id="fortune">
-      <span class="rk" id="fRank"></span>
-      <div><b>Good for:</b> <span id="fGood"></span></div>
-      <div class="av" id="fAvoid"></div>
-    </div>
-    <div class="bar"><div id="nowBar"></div></div>
-    <div class="row"><span id="nowStart">--:--</span><span id="nowLeft"></span><span id="nowEnd">--:--</span></div>
-    <div class="next">
-      <div>Next: <b id="nextName">—</b> <span id="nextAt" style="color:var(--muted)"></span></div>
-      <div class="count" id="countdown">--:--</div>
-    </div>
-    <div class="chips">
-      <span class="chip">Day: <b id="dayName">—</b></span>
-      <span class="chip">Day ruler: <b id="dayRuler">—</b></span>
-      <span class="chip">Hijri: <b id="hijriChip">—</b></span>
-    </div>
-  </section>
+<main class="wrap">
 
-  <!-- TABLE -->
-  <section class="card">
-    <h2>Hours for a date</h2>
-    <div class="tbar">
-      <button id="prevDay" title="Previous day">◀</button>
-      <input type="date" id="datePick">
-      <button id="nextDay" title="Next day">▶</button>
-      <button id="todayBtn" class="primary">Today</button>
-    </div>
-    <div class="sunline">
-      <span>🌅 Sunrise <b id="tRise">--:--</b></span>
-      <span>🌇 Sunset <b id="tSet">--:--</b></span>
-      <span>Day hour <b id="tDayLen">--</b></span>
-      <span>Night hour <b id="tNightLen">--</b></span>
-    </div>
-    <div class="seg" id="dnSeg" style="margin-bottom:10px">
-      <button data-v="day" class="on">☀ Day (12)</button>
-      <button data-v="night">☾ Night (12)</button>
-    </div>
-    <table>
-      <thead><tr><th>#</th><th>Time</th><th>Planet</th><th></th></tr></thead>
-      <tbody id="tbody"></tbody>
-    </table>
-    <div class="legend">
-      <span style="--nc:#4ade80">Saʿd (fortunate)</span>
-      <span style="--nc:#f87171">Naḥs (unfortunate)</span>
-      <span style="--nc:#a3acc4">Mixed / neutral</span>
-    </div>
-    <div class="note">Traditional meanings only, from classical Arabic sources. Not scientific, and many scholars discourage acting on them.</div>
-  </section>
-
-  <!-- MOON SIGN -->
-  <section class="card">
-    <h2>Moon sign · rule of thumb</h2>
-    <div class="grid3">
-      <div>
-        <label>Lunar day</label>
-        <input type="number" id="lunarDay" min="1" max="30">
-      </div>
-      <div>
-        <label>Hijri adjust</label>
-        <select id="hijriAdj">
-          <option value="-2">−2 days</option><option value="-1">−1 day</option>
-          <option value="0" selected>0</option>
-          <option value="1">+1 day</option><option value="2">+2 days</option>
-        </select>
-      </div>
-      <div>
-        <label>Zodiac</label>
-        <select id="zodiac">
-          <option value="sidereal">Sidereal (Lahiri)</option>
-          <option value="tropical">Tropical</option>
-        </select>
-      </div>
-    </div>
-    <div class="steps" id="steps"></div>
-    <div class="res">
-      <div class="box"><div class="k">Sun is in</div><div class="v" id="sunSign">—</div><div class="s" id="sunSignS"></div></div>
-      <div class="box"><div class="k">Rule says Moon is in</div><div class="v" id="ruleSign">—</div><div class="s" id="ruleSignS"></div></div>
-      <div class="box full" style="grid-column:1/-1"><div class="k">Calculated Moon position (check)</div><div class="v" id="calcSign">—</div><div class="s" id="calcSignS"></div></div>
-    </div>
-    <div class="note">Formula: (day × 2 + 5) ÷ 5. Whole number = sign counted from the Sun's sign (Sun's sign = 1). Each 0.2 = 6°. Lunar day comes from the Umm al-Qura calendar. If Maldives sighting differs, use Hijri adjust or type the day yourself.</div>
-  </section>
-
-  <!-- SETTINGS -->
-  <section class="card">
-    <h2>Location &amp; method</h2>
-    <div class="grid">
-      <div class="full">
-        <label>Island</label>
-        <select id="island"></select>
-      </div>
-      <div id="customBox" class="full hide">
-        <div class="grid3">
-          <div><label>Latitude</label><input type="number" step="0.0001" id="cLat"></div>
-          <div><label>Longitude</label><input type="number" step="0.0001" id="cLon"></div>
-          <div><label>UTC offset (h)</label><input type="number" step="0.5" id="cTz" value="5"></div>
+  <!-- ================= NOW ================= -->
+  <div id="tab-now" role="tabpanel">
+    <section class="card hero" id="nowCard">
+      <div class="dial-wrap">
+        <svg id="dial" viewBox="-160 -160 320 320" aria-label="24-hour planetary dial"></svg>
+        <div class="dial-center">
+          <div class="sym" id="nowSym">☉</div>
+          <div class="now-title" id="nowTitle">Current hour</div>
+          <div class="name" id="nowName">—</div>
+          <div class="ar" id="nowAr"></div>
+          <div class="count"><span id="countdown">--:--</span> <small>left</small></div>
         </div>
       </div>
-      <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
-        <button id="gpsBtn">📍 Use my location</button>
-        <span class="note" id="gpsMsg" style="margin:auto 0"></span>
+      <div class="sub-row" id="nowSub"></div>
+
+      <div class="fortune" id="fortune">
+        <span class="rk" id="fRank"></span>
+        <div><b>Good for:</b> <span id="fGood"></span></div>
+        <div class="av" id="fAvoid"></div>
+      </div>
+
+      <div class="bar"><div id="nowBar"></div></div>
+      <div class="row"><span id="nowStart">--:--</span><span id="nowLeft"></span><span id="nowEnd">--:--</span></div>
+
+      <div class="next">
+        <div><div class="k">Up next</div><b id="nextName">—</b> <span id="nextAt" style="color:var(--muted)"></span></div>
+      </div>
+
+      <div class="mynext-card"><div class="mynext" id="meNext"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="chips">
+        <span class="chip">Day <b id="dayName">—</b></span>
+        <span class="chip">Ruler <b id="dayRuler">—</b></span>
+        <span class="chip">Hijri <b id="hijriChip">—</b></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h3>Moon sign · rule of thumb</h3><span class="desc">(day × 2 + 5) ÷ 5</span></div>
+      <div class="grid3">
+        <div><label for="lunarDay">Lunar day</label><input type="number" id="lunarDay" min="1" max="30"></div>
+        <div><label for="hijriAdj">Hijri adjust</label>
+          <select id="hijriAdj">
+            <option value="-2">−2 days</option><option value="-1">−1 day</option>
+            <option value="0" selected>0</option>
+            <option value="1">+1 day</option><option value="2">+2 days</option>
+          </select>
+        </div>
+        <div class="full-sm"><label for="zodiac">Zodiac</label>
+          <select id="zodiac"><option value="sidereal">Sidereal</option><option value="tropical">Tropical</option></select>
+        </div>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="res">
+        <div class="box"><div class="k">Sun is in</div><div class="v" id="sunSign">—</div><div class="s" id="sunSignS"></div></div>
+        <div class="box"><div class="k">Rule says Moon is in</div><div class="v" id="ruleSign">—</div><div class="s" id="ruleSignS"></div></div>
+        <div class="box" style="grid-column:1/-1"><div class="k">Calculated Moon position · check</div><div class="v" id="calcSign">—</div><div class="s" id="calcSignS"></div></div>
+      </div>
+      <div class="note">Whole number = sign counted from the Sun's sign (Sun's sign = 1). Each 0.2 = 6°. The lunar day comes from the Umm al-Qura calendar. If local sighting differs, use Hijri adjust or type the day yourself.</div>
+    </section>
+  </div>
+
+  <!-- ================= HOURS ================= -->
+  <div id="tab-hours" role="tabpanel" class="hide">
+    <div class="page-h"><h2>Hours</h2><p>All 24 planetary hours for any date</p></div>
+    <section class="card">
+      <div class="tbar">
+        <button class="btn icon" id="prevDay" aria-label="Previous day">‹</button>
+        <input type="date" id="datePick" aria-label="Date">
+        <button class="btn icon" id="nextDay" aria-label="Next day">›</button>
+        <button class="btn primary" id="todayBtn">Today</button>
+      </div>
+      <div class="sunline">
+        <div class="stat"><span>Sunrise</span><b id="tRise">--:--</b></div>
+        <div class="stat"><span>Sunset</span><b id="tSet">--:--</b></div>
+        <div class="stat"><span>Day hour</span><b id="tDayLen">--</b></div>
+        <div class="stat"><span>Night hour</span><b id="tNightLen">--</b></div>
+      </div>
+      <div class="seg" id="dnSeg" style="margin-bottom:8px" role="tablist">
+        <button data-v="day" class="on">☀ Day</button>
+        <button data-v="night">☾ Night</button>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Time</th><th>Planet</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="legend">
+        <span style="--nc:var(--good)">Saʿd · fortunate</span>
+        <span style="--nc:var(--bad)">Naḥs · unfortunate</span>
+        <span style="--nc:var(--mixed)">Mixed</span>
+        <span style="color:var(--primary)">★ your planet</span>
+      </div>
+      <div class="note">Traditional meanings only, from classical Arabic sources. Not scientific, and many scholars discourage acting on them.</div>
+    </section>
+  </div>
+
+  <!-- ================= ME ================= -->
+  <div id="tab-me" role="tabpanel" class="hide">
+    <div class="page-h"><h2>My planet</h2><p>From your Hijri birth date, time and name</p></div>
+    <section class="card" id="meCard">
+      <div class="card-h"><h3>Birth details</h3><span class="desc">saved on this device only</span></div>
+      <div class="me-grid">
+        <div><label for="meD">Hijri day</label><input type="number" id="meD" min="1" max="30" placeholder="12"></div>
+        <div class="wide"><label for="meM">Hijri month</label><select id="meM"></select></div>
+        <div><label for="meY">Hijri year</label><input type="number" id="meY" min="1300" max="1500" placeholder="1405"></div>
+        <div><label for="meT">Birth time</label><input type="time" id="meT" value="12:00"></div>
+        <div class="wide"><label for="meIsland">Born on island</label><select id="meIsland"></select></div>
+        <div><label for="meAdj">Date adjust</label>
+          <select id="meAdj"><option value="-1">−1 day</option><option value="0" selected>0</option><option value="1">+1 day</option></select>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div><label for="meName">Your name in Arabic</label><input class="ar-in" id="meName" placeholder="حسن"></div>
+        <div><label for="meMother">Mother's name in Arabic <span style="color:var(--muted);font-weight:400">(optional)</span></label><input class="ar-in" id="meMother"></div>
+      </div>
+      <div class="born" id="meGreg"></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h3>Your planets</h3></div>
+      <div class="me-res" id="meRes" style="margin-top:0"></div>
+      <div class="note">Hijri dates are converted with the Umm al-Qura calendar. The Islamic day starts at sunset, so an evening birth is placed on the evening before. If the Gregorian date is a day off from what you know, use Date adjust.</div>
+    </section>
+  </div>
+
+  <!-- ================= LEARN / REFERENCE ================= -->
+  <div id="tab-ref" role="tabpanel" class="hide">
+    <div class="page-h"><h2>Learn</h2><p>Abjad, planets, signs and months</p></div>
+    <section class="card">
+      <div class="card-h"><h3>Abjad calculator</h3></div>
+      <label for="abIn">Type any Arabic word or name</label>
+      <input class="ar-in" id="abIn" placeholder="حسن">
+      <div class="ab-break" id="abBreak"></div>
+      <div class="res" id="abRes" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h3>Abjad letters</h3><span class="desc">ḥurūf al-abjad</span></div>
+      <div class="mnemo" id="mnemo"></div>
+      <div class="letters" id="letters"></div>
+      <div class="note">Mashriqī (eastern) order and values, as used in the Maldives and most Arabic books. Vowel marks are not counted. Letter forms that count the same:</div>
+      <div class="chips2"><span><bdi>ة</bdi> = 5</span><span><bdi>ى</bdi> <bdi>ئ</bdi> = 10</span><span><bdi>ؤ</bdi> = 6</span><span><bdi>أ</bdi> <bdi>إ</bdi> <bdi>آ</bdi> <bdi>ء</bdi> = 1</span></div>
+      <div class="note">Maghribī (North African) books give different values for some letters: <span class="chips2" style="display:inline-flex;margin:0"><span><bdi>س ص ش ض ظ غ</bdi></span></span></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h3>Planets</h3><span class="desc">al-kawākib al-sabʿa</span></div>
+      <table class="ref"><thead><tr><th>Planet</th><th>Day</th><th>Nature</th></tr></thead><tbody id="refPlanets"></tbody></table>
+      <div class="note">Listed in Chaldean order, the order the hours follow. In the abjad ÷ 7 method, remainders 1–7 are counted Zuḥal, Mushtarī, Mirrīkh, Shams, Zuhra, ʿUṭārid, Qamar.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h3>Zodiac signs</h3><span class="desc">al-burūj</span></div>
+      <table class="ref"><thead><tr><th>#</th><th>Sign</th><th>Ruler</th></tr></thead><tbody id="refSigns"></tbody></table>
+      <div class="note"># is also the remainder in the abjad ÷ 12 method (remainder 0 = 12, Ḥūt).</div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h3>Hijri months</h3></div>
+      <div class="letters months" id="refMonths"></div>
+    </section>
+  </div>
+
+  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline</footer>
+</main>
+
+<!-- ================= SETTINGS SHEET ================= -->
+<dialog id="settings" aria-labelledby="setTitle">
+  <div class="grabber"></div>
+  <div class="sheet-h"><h3 id="setTitle">Location &amp; method</h3><button class="btn icon" id="closeSettings" aria-label="Close">✕</button></div>
+  <div class="sheet-b">
+    <div class="grid">
+      <div class="full"><label for="island">Island</label><select id="island"></select></div>
+      <div id="customBox" class="full hide">
+        <div class="grid3">
+          <div><label for="cLat">Latitude</label><input type="number" step="0.0001" id="cLat"></div>
+          <div><label for="cLon">Longitude</label><input type="number" step="0.0001" id="cLon"></div>
+          <div><label for="cTz">UTC offset (h)</label><input type="number" step="0.5" id="cTz" value="5"></div>
+        </div>
+      </div>
+      <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="gpsBtn">📍 Use my location</button>
+        <span class="note" id="gpsMsg" style="margin:0"></span>
       </div>
       <div class="full">
         <label>Hour length</label>
@@ -232,10 +441,17 @@
       </div>
     </div>
     <div class="note">Island coordinates are approximate. A few km makes only seconds of difference. Times are shown in the location's time (Maldives = UTC+5).</div>
-  </section>
+  </div>
+</dialog>
 
-  <footer>Chaldean order: Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · Works offline</footer>
-</div>
+<nav class="tabbar" id="tabs" role="tablist" aria-label="Sections">
+  <div class="inner">
+    <button data-t="now" class="on" role="tab"><span class="ic">◉</span>Now</button>
+    <button data-t="hours" role="tab"><span class="ic">☰</span>Hours</button>
+    <button data-t="me" role="tab"><span class="ic">★</span>Me</button>
+    <button data-t="ref" role="tab"><span class="ic">ا</span>Learn</button>
+  </div>
+</nav>
 
 <script>
 /* ================= DATA ================= */
@@ -267,11 +483,28 @@ const WEEKDAYS = [
   ['Sunday','Aadheettha'],['Monday','Homa'],['Tuesday','Angaara'],['Wednesday','Buddha'],
   ['Thursday','Buraasfathi'],['Friday','Hukuru'],['Saturday','Honihiru']
 ];
+const LETTERS = [
+  ['ا','alif',1],['ب','bāʾ',2],['ج','jīm',3],['د','dāl',4],['ه','hāʾ',5],['و','wāw',6],['ز','zāy',7],
+  ['ح','ḥāʾ',8],['ط','ṭāʾ',9],['ي','yāʾ',10],['ك','kāf',20],['ل','lām',30],['م','mīm',40],['ن','nūn',50],
+  ['س','sīn',60],['ع','ʿayn',70],['ف','fāʾ',80],['ص','ṣād',90],['ق','qāf',100],['ر','rāʾ',200],['ش','shīn',300],
+  ['ت','tāʾ',400],['ث','thāʾ',500],['خ','khāʾ',600],['ذ','dhāl',700],['ض','ḍād',800],['ظ','ẓāʾ',900],['غ','ghayn',1000]
+];
+const MNEMONIC = [['أبجد','abjad'],['هوز','hawwaz'],['حطي','ḥuṭṭī'],['كلمن','kalaman'],['سعفص','saʿfaṣ'],['قرشت','qarashat'],['ثخذ','thakhadh'],['ضظغ','ḍaẓagh']];
+const SIGNS_AR = ['الحمل','الثور','الجوزاء','السرطان','الأسد','السنبلة','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'];
+const SIGN_RULER = [6,1,2,3,0,2,1,6,5,4,4,5]; // traditional rulers (index into PLANETS)
+const MONTHS_AR = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 const SIGNS = [
   ['Ḥamal','Aries'],['Thawr','Taurus'],['Jawzāʾ','Gemini'],['Saraṭān','Cancer'],
   ['Asad','Leo'],['Sunbula','Virgo'],['Mīzān','Libra'],['ʿAqrab','Scorpio'],
   ['Qaws','Sagittarius'],['Jady','Capricorn'],['Dalw','Aquarius'],['Ḥūt','Pisces']
 ];
+const HIJRI_MONTHS = ['Muḥarram','Ṣafar','Rabīʿ al-Awwal','Rabīʿ al-Ākhir','Jumādā al-Ūlā','Jumādā al-Ākhira',
+  'Rajab','Shaʿbān','Ramaḍān','Shawwāl','Dhū al-Qaʿda','Dhū al-Ḥijja'];
+const ABJAD = {'ا':1,'أ':1,'إ':1,'آ':1,'ء':1,'ٱ':1,'ب':2,'ج':3,'د':4,'ه':5,'ة':5,'و':6,'ؤ':6,'ز':7,'ح':8,'ط':9,
+  'ي':10,'ى':10,'ئ':10,'ك':20,'ل':30,'م':40,'ن':50,'س':60,'ع':70,'ف':80,'ص':90,'ق':100,'ر':200,'ش':300,
+  'ت':400,'ث':500,'خ':600,'ذ':700,'ض':800,'ظ':900,'غ':1000};
+// Planet order used for the abjad remainder (÷ 7), as in common ʿilm al-ḥurūf books
+const ABJAD_PLANETS = [4, 5, 6, 0, 1, 2, 3]; // Zuḥal, Mushtarī, Mirrīkh, Shams, Zuhra, ʿUṭārid, Qamar
 const ISLANDS = [
   ['Malé',4.1755,73.5093],['Hulhumalé',4.2120,73.5400],['Vilimalé',4.1720,73.4850],
   ['Ha. Dhidhoo',6.8874,73.1140],['Ha. Hoarafushi',6.9820,72.8950],['Ha. Ihavandhoo',6.9530,72.9280],
@@ -289,8 +522,10 @@ const ISLANDS = [
 const LS = 'planetaryHours.v1';
 const state = Object.assign({
   island:'Ha. Dhidhoo', lat:6.8874, lon:73.1140, tz:5,
-  method:'equal', hijriAdj:0, zodiac:'sidereal'
+  method:'equal', hijriAdj:0, zodiac:'sidereal',
+  me:null
 }, safeLoad());
+let ME = null; // computed personal info
 let viewDate = null;          // {y,m,d} shown in table
 let dnView = null;            // 'day' | 'night' (null = auto)
 let lunarOverride = null;     // user-typed lunar day
@@ -341,7 +576,7 @@ function addDays(o, k){ const t = new Date(Date.UTC(o.y, o.m-1, o.d + k)); retur
 const weekday = o => new Date(Date.UTC(o.y, o.m-1, o.d)).getUTCDay();
 const ymdStr = o => `${o.y}-${String(o.m).padStart(2,'0')}-${String(o.d).padStart(2,'0')}`;
 const sameYMD = (a,b) => a.y===b.y && a.m===b.m && a.d===b.d;
-function sunFor(o){ return sunRiseSet(Date.UTC(o.y, o.m-1, o.d, 12) - tzMs(), state.lat, state.lon); }
+function sunFor(o, loc = state){ return sunRiseSet(Date.UTC(o.y, o.m-1, o.d, 12) - loc.tz*3600e3, loc.lat, loc.lon); }
 function fmt(ms, sec){
   const t = new Date(ms + tzMs());
   const p = n => String(n).padStart(2,'0');
@@ -355,8 +590,8 @@ function dur(ms){
 
 /* ================= PLANETARY HOURS ================= */
 // Returns 24 slots for the planetary "day" that starts at sunrise of date o
-function slotsFor(o){
-  const s0 = sunFor(o), s1 = sunFor(addDays(o, 1));
+function slotsFor(o, loc = state){
+  const s0 = sunFor(o, loc), s1 = sunFor(addDays(o, 1), loc);
   const start = DAY_RULER[weekday(o)];
   const slots = [];
   if (state.method === 'equal'){
@@ -376,10 +611,11 @@ function slotsFor(o){
   slots.forEach((s, i) => s.p = (start + i) % 7);
   return {slots, sun:s0, nextSun:s1, ruler:start, date:o};
 }
-function currentInfo(now){
-  const today = localYMD(now);
+function currentInfo(now, loc = state){
+  const t = new Date(now + loc.tz*3600e3);
+  const today = {y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate()};
   for (const o of [today, addDays(today, -1)]){
-    const info = slotsFor(o);
+    const info = slotsFor(o, loc);
     const idx = info.slots.findIndex(s => now >= s.start && now < s.end);
     if (idx >= 0) return {info, idx};
   }
@@ -407,6 +643,162 @@ function hijriFor(ms){
   return null;
 }
 
+/* ================= MY PLANET ================= */
+let _hfmt = null;
+function hijriFmt(){
+  if (_hfmt !== null) return _hfmt;
+  _hfmt = false;
+  for (const cal of ['islamic-umalqura', 'islamic-civil', 'islamic']){
+    try{
+      const f = new Intl.DateTimeFormat('en-u-ca-' + cal + '-nu-latn', {day:'numeric', month:'numeric', year:'numeric', timeZone:'UTC'});
+      if (f.resolvedOptions().calendar.indexOf('islamic') === 0){ _hfmt = f; break; }
+    }catch(e){}
+  }
+  return _hfmt;
+}
+function gregToHijriNum(o){
+  const f = hijriFmt(); if (!f) return null;
+  const parts = f.formatToParts(new Date(Date.UTC(o.y, o.m-1, o.d, 12)));
+  const g = t => parseInt(String((parts.find(p => p.type === t) || {}).value || '').replace(/\D/g,''), 10);
+  return {y:g('year'), m:g('month'), d:g('day')};
+}
+function hijriToGreg(hy, hm, hd){
+  // Rough estimate with the tabular calendar, then search nearby days against Umm al-Qura
+  const jd = Math.floor((11*hy + 3)/30) + 354*hy + 30*hm - Math.floor((hm - 1)/2) + hd + 1948440 - 385;
+  const est = new Date((jd - 2440587.5) * DAYMS);
+  const base = {y:est.getUTCFullYear(), m:est.getUTCMonth()+1, d:est.getUTCDate()};
+  if (!hijriFmt()) return base; // no Intl support: tabular estimate
+  for (let k = 0; k <= 20; k++){
+    for (const s of k ? [k, -k] : [0]){
+      const o = addDays(base, s), h = gregToHijriNum(o);
+      if (h && h.y === hy && h.m === hm && h.d === hd) return o;
+    }
+  }
+  return null;
+}
+function abjadSum(str){
+  let t = 0;
+  for (const ch of (str || '').replace(/[\u064B-\u065F\u0670]/g, '')) t += ABJAD[ch] || 0;
+  return t;
+}
+function computeMe(){
+  const m = state.me;
+  if (!m || !m.d || !m.y || !m.m) return null;
+  const isl = ISLANDS.find(i => i[0] === m.island) || ISLANDS[0];
+  const loc = {lat:isl[1], lon:isl[2], tz:5};
+  let g = hijriToGreg(m.y, m.m, m.d);
+  if (!g) return {err:'Could not convert that Hijri date. Check the day, month and year.'};
+  g = addDays(g, Number(m.adj) || 0);
+  const [hh, mm] = (m.t || '12:00').split(':').map(Number);
+  // Hijri day begins at sunset of the previous Gregorian day
+  const prev = addDays(g, -1);
+  const tPrev = Date.UTC(prev.y, prev.m-1, prev.d, hh, mm) - loc.tz*3600e3;
+  const bd = tPrev >= sunFor(prev, loc).set ? prev : g;
+  const t = Date.UTC(bd.y, bd.m-1, bd.d, hh, mm) - loc.tz*3600e3;
+  const cur = currentInfo(t, loc);
+  if (!cur) return {err:'No sunrise/sunset for that place.'};
+  const slot = cur.info.slots[cur.idx];
+  const nameSum = abjadSum(m.name), motherSum = abjadSum(m.mother);
+  const total = nameSum + motherSum;
+  return {
+    greg:bd, eveningShift: bd !== g, t, island:isl[0],
+    weekday: weekday(bd), dayRuler: cur.info.ruler, planetaryWeekday: weekday(cur.info.date),
+    hourPlanet: slot.p, hourNight: slot.night, hourN: slot.n,
+    nameSum, motherSum, total,
+    sign: total ? ((total - 1) % 12) : null,
+    abjadPlanet: total ? ABJAD_PLANETS[(total - 1) % 7] : null
+  };
+}
+function boxP(k, i, s){
+  const p = pl(i);
+  return `<div class="box"><div class="k">${k}</div>
+    <div class="v"><span class="sy" style="--pc:${p.c}">${p.sym}</span>${p.en} <span class="tar" style="color:var(--accent);font-family:'Amiri',serif">${p.ar}</span></div>
+    <div class="s">${p.eng} · <span class="tag" style="--nc:${NATURE[p.nat].c}">${NATURE[p.nat].label}</span>${s ? ' · ' + s : ''}</div></div>`;
+}
+function renderMe(){
+  ME = computeMe();
+  const res = $('meRes');
+  if (!ME){ res.innerHTML = ''; $('meGreg').textContent = 'Enter your Hijri birth date to see your planets.'; $('meNext').textContent = ''; return; }
+  if (ME.err){ res.innerHTML = ''; $('meGreg').textContent = ME.err; $('meNext').textContent = ''; return; }
+  const g = ME.greg, wd = WEEKDAYS[ME.weekday];
+  $('meGreg').innerHTML = `Born: <b>${wd[0]} (${wd[1]}) ${g.d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][g.m-1]} ${g.y}</b>, ${fmtAt(ME.t, 5)}${ME.eveningShift ? ' (evening before the Hijri date)' : ''} · ${ME.island}`;
+  let html = boxP('Birth-hour planet ★', ME.hourPlanet, `${ME.hourNight ? 'night' : 'day'} hour ${ME.hourN}`);
+  html += boxP('Day planet', ME.dayRuler, ME.planetaryWeekday !== ME.weekday ? `before sunrise, so ${WEEKDAYS[ME.planetaryWeekday][0]} night` : wd[0]);
+  if (ME.total){
+    html += boxP('Name planet (abjad ÷ 7)', ME.abjadPlanet, `total ${ME.total}, remainder ${((ME.total - 1) % 7) + 1}`);
+    html += `<div class="box"><div class="k">Name sign (abjad ÷ 12)</div><div class="v">${SIGNS[ME.sign][0]} (${SIGNS[ME.sign][1]})</div>
+      <div class="s">${ME.motherSum ? ME.nameSum + ' + ' + ME.motherSum + ' (mother) = ' : 'total '}${ME.total}, remainder ${ME.sign + 1}</div></div>`;
+  }
+  res.innerHTML = html;
+}
+function fmtAt(ms, tz){ const t = new Date(ms + tz*3600e3); return String(t.getUTCHours()).padStart(2,'0') + ':' + String(t.getUTCMinutes()).padStart(2,'0'); }
+function renderMyNext(now, info, idx){
+  if (!ME || ME.err){ $('meNext').textContent = ''; return; }
+  const all = info.slots.slice(idx).concat(slotsFor(addDays(info.date, 1)).slots);
+  const s = all.find(x => x.p === ME.hourPlanet);
+  if (!s){ $('meNext').textContent = ''; return; }
+  const p = pl(ME.hourPlanet);
+  $('meNext').innerHTML = now >= s.start
+    ? `★ <b>Your ${p.en} hour is now</b>, until ${fmt(s.end)}`
+    : `★ Your next ${p.en} hour: <b>${fmt(s.start)}–${fmt(s.end)}</b> (in ${dur(s.start - now)})`;
+}
+
+/* ================= DIAL ================= */
+// 24h clock face: noon at top, midnight at bottom. Segments = the 24 planetary hours from sunrise.
+const R_OUT = 150, R_IN = 118, R_NAT = 155;
+function angOf(ms){ const t = new Date(ms + tzMs()); const m = t.getUTCHours()*60 + t.getUTCMinutes() + t.getUTCSeconds()/60;
+  return (m / 1440) * 2*Math.PI + Math.PI; } // midnight bottom
+function pt(r, a){ return [r*Math.sin(a), -r*Math.cos(a)]; }
+function arc(r1, r2, a1, a2){
+  if (a2 < a1) a2 += 2*Math.PI;
+  const large = a2 - a1 > Math.PI ? 1 : 0;
+  const [x1,y1] = pt(r2, a1), [x2,y2] = pt(r2, a2), [x3,y3] = pt(r1, a2), [x4,y4] = pt(r1, a1);
+  return `M${x1.toFixed(2)},${y1.toFixed(2)}A${r2},${r2} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)}L${x3.toFixed(2)},${y3.toFixed(2)}A${r1},${r1} 0 ${large} 0 ${x4.toFixed(2)},${y4.toFixed(2)}Z`;
+}
+let _dialKey = null;
+function renderDial(now, info, idx){
+  const svg = $('dial'); if (!svg) return;
+  const key = info.date.y + '-' + info.date.m + '-' + info.date.d + state.method + state.lat + state.lon + idx + (ME && !ME.err ? ME.hourPlanet : '');
+  if (key !== _dialKey){
+    _dialKey = key;
+    let g = '';
+    // night shading (sunset→sunrise)
+    g += `<circle r="${R_OUT + 8}" fill="none" stroke="#ffffff06" stroke-width="1"/>`;
+    // hour ticks
+    for (let h = 0; h < 24; h++){
+      const a = (h/24)*2*Math.PI + Math.PI, [x1,y1] = pt(R_IN - 4, a), [x2,y2] = pt(R_IN - (h % 6 ? 8 : 13), a);
+      g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${h % 6 ? '#3f3f46' : '#71717a'}" stroke-width="${h % 6 ? 1 : 1.6}"/>`;
+    }
+    [['12',0],['18',Math.PI/2],['00',Math.PI],['06',-Math.PI/2]].forEach(([t,a]) => {
+      const [x,y] = pt(R_IN - 24, a);
+      g += `<text x="${x}" y="${y}" fill="#71717a" font-size="10" font-weight="600" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+    });
+    info.slots.forEach((s, i) => {
+      const p = pl(s.p), a1 = angOf(s.start) + 0.006, a2 = angOf(s.end) - 0.006;
+      const cur = i === idx, mine = ME && !ME.err && ME.hourPlanet === s.p;
+      const past = s.end <= now;
+      g += `<path d="${arc(R_IN, cur ? R_OUT + 6 : R_OUT, a1, a2)}" fill="${p.c}" opacity="${cur ? 1 : past ? .28 : .62}"${cur ? ' filter="url(#glow)"' : ''}/>`;
+      g += `<path d="${arc(R_NAT, R_NAT + 3, a1, a2)}" fill="${NATURE[p.nat].c}" opacity="${past ? .25 : .7}"/>`;
+      const mid = (a1 + (a2 < a1 ? a2 + 2*Math.PI : a2)) / 2, [sx, sy] = pt((R_IN + R_OUT)/2 + (cur ? 3 : 0), mid);
+      g += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" fill="#fff" font-size="${cur ? 14 : 11}" text-anchor="middle" dominant-baseline="central" opacity="${past ? .5 : .95}">${p.sym}</text>`;
+      if (mine){ const [mx,my] = pt(R_NAT + 12, mid);
+        g += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" fill="#f5b942" font-size="10" text-anchor="middle" dominant-baseline="central">★</text>`; }
+    });
+    // sunrise / sunset markers
+    [[info.sun.rise,'☀'],[info.sun.set,'☾']].forEach(([t, ic]) => {
+      const a = angOf(t), [x1,y1] = pt(R_IN - 2, a), [x2,y2] = pt(R_NAT + 4, a), [lx,ly] = pt(R_NAT + 20, a);
+      g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fafafa" stroke-width="1.2" opacity=".55"/>`;
+      g += `<text x="${lx}" y="${ly}" fill="#f5b942" font-size="12" text-anchor="middle" dominant-baseline="central">${ic}</text>`;
+    });
+    svg.innerHTML = `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${g}<g id="hand"></g>`;
+  }
+  // hand
+  const a = angOf(now), [x1,y1] = pt(R_IN - 30, a), [x2,y2] = pt(R_NAT + 8, a);
+  $('hand').innerHTML = `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#fafafa" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="${x2.toFixed(2)}" cy="${y2.toFixed(2)}" r="4" fill="#f5b942" stroke="#09090b" stroke-width="2"/>`;
+}
+
 /* ================= RENDER ================= */
 const $ = id => document.getElementById(id);
 const pl = i => PLANETS[i];
@@ -418,9 +810,10 @@ function renderNow(){
   if (!cur){ $('nowName').textContent = 'No sunrise/sunset'; return; }
   const {info, idx} = cur, s = info.slots[idx], p = pl(s.p);
   const next = info.slots[idx+1] || slotsFor(addDays(info.date, 1)).slots[0];
-  $('nowTitle').textContent = `Current hour · ${s.night ? 'Night' : 'Day'} hour ${s.n}`;
+  $('nowTitle').textContent = `${s.night ? '☾ Night' : '☀ Day'} hour ${s.n}`;
+  renderDial(now, info, idx);
   $('nowSym').textContent = p.sym; $('nowSym').style.setProperty('--pc', p.c);
-  $('nowName').textContent = p.en;
+  $('nowName').innerHTML = p.en + (ME && !ME.err && ME.hourPlanet === s.p ? '<span class="star" title="Your planet">★</span>' : '');
   $('nowAr').textContent = p.ar;
   $('nowSub').innerHTML = `${p.eng} &nbsp;<span class="tag" style="--nc:${NATURE[p.nat].c}">${NATURE[p.nat].label}</span>`;
   $('fortune').style.setProperty('--nc', NATURE[p.nat].c);
@@ -434,6 +827,7 @@ function renderNow(){
   $('nextName').innerHTML = `${np.sym} ${np.en} <span class="tag" style="--nc:${NATURE[np.nat].c}">${np.nat === 'good' ? 'Saʿd' : np.nat === 'bad' ? 'Naḥs' : 'Mixed'}</span>`;
   $('nextAt').textContent = 'at ' + fmt(next.start);
   $('countdown').textContent = dur(s.end - now);
+  renderMyNext(now, info, idx);
   const wd = weekday(info.date);
   $('dayName').textContent = `${WEEKDAYS[wd][0]} (${WEEKDAYS[wd][1]})${s.night ? ' night' : ''}`;
   $('dayRuler').textContent = `${pl(info.ruler).sym} ${pl(info.ruler).en}`;
@@ -465,7 +859,7 @@ function renderTable(){
     const p = pl(s.p);
     const cls = now >= s.start && now < s.end ? 'cur' : (now >= s.end ? 'past' : '');
     return `<tr class="${cls}"><td class="n">${s.n}</td><td class="t">${fmt(s.start)}–${fmt(s.end)}</td>
-      <td><span class="p"><span class="dot" style="--pc:${p.c}">${p.sym}</span><b>${p.en}</b>
+      <td><span class="p"><span class="dot" style="--pc:${p.c}">${p.sym}</span><b>${p.en}</b>${ME && !ME.err && ME.hourPlanet === s.p ? '<span class="star" title="Your planet">★</span>' : ''}
       <span class="en2" style="color:var(--muted)">${p.eng}</span><span class="tar">${p.ar}</span></span></td>
       <td class="nat" style="--nc:${NATURE[p.nat].c}" title="${NATURE[p.nat].label}"><i></i></td></tr>`;
   }).join('');
@@ -501,7 +895,50 @@ function renderMoon(){
   $('calcSignS').textContent = `Moon is ${el.toFixed(0)}° ahead of the Sun (≈ ${(el/12.19).toFixed(1)} days old) · ${state.zodiac === 'sidereal' ? 'ayanamsa ' + ay.toFixed(2) + '°' : 'tropical'}`;
 }
 
-function renderAll(){ renderNow(); renderTable(); renderMoon(); }
+function renderAll(){ renderMe(); renderNow(); renderTable(); renderMoon(); }
+
+/* ================= REFERENCE ================= */
+function renderRefStatic(){
+  $('mnemo').innerHTML = MNEMONIC.map(m => `<span>${m[0]}<small>${m[1]}</small></span>`).join('');
+  $('letters').innerHTML = LETTERS.map(l => `<div class="lt" data-ch="${l[0]}"><div class="a">${l[0]}</div><div class="v">${l[2]}</div><div class="nm">${l[1]}</div></div>`).join('');
+  $('refPlanets').innerHTML = PLANETS.map((p, i) => {
+    const days = DAY_RULER.map((r, d) => r === i ? WEEKDAYS[d][0] + ' (' + WEEKDAYS[d][1] + ')' : null).filter(Boolean).join(', ');
+    return `<tr><td><span class="p"><span class="dot" style="--pc:${p.c}">${p.sym}</span><b>${p.en}</b></span>
+      <div class="note" style="margin:2px 0 0">${p.eng} <span class="ar2">${p.ar}</span></div></td><td>${days}</td>
+      <td><span class="tag" style="--nc:${NATURE[p.nat].c}">${p.rank}</span></td></tr>`;
+  }).join('');
+  $('refSigns').innerHTML = SIGNS.map((g, i) => {
+    const r = pl(SIGN_RULER[i]);
+    return `<tr><td class="n">${i+1}</td><td><b>${g[0]}</b><span class="ar2">${SIGNS_AR[i]}</span><div class="note" style="margin:2px 0 0">${g[1]}</div></td>
+      <td>${r.sym} ${r.en}</td></tr>`;
+  }).join('');
+  $('refMonths').innerHTML = HIJRI_MONTHS.map((m, i) => `<div class="lt"><div class="v">${i+1}</div><div class="a">${MONTHS_AR[i]}</div><div class="nm">${m}</div></div>`).join('');
+}
+function renderAbjad(){
+  const txt = $('abIn').value.replace(/[\u064B-\u065F\u0670]/g, '');
+  const chars = [...txt].filter(c => c.trim());
+  const used = new Set();
+  $('abBreak').innerHTML = chars.map(c => {
+    const v = ABJAD[c];
+    if (v) used.add(c === 'ة' ? 'ه' : c === 'ى' || c === 'ئ' ? 'ي' : c === 'ؤ' ? 'و' : 'أإآءٱ'.includes(c) ? 'ا' : c);
+    return `<span class="${v ? '' : 'x'}"><b>${c}</b><i>${v || '–'}</i></span>`;
+  }).join('');
+  document.querySelectorAll('#letters .lt').forEach(el => el.classList.toggle('hit', used.has(el.dataset.ch)));
+  const total = abjadSum(txt);
+  if (!total){ $('abRes').innerHTML = ''; return; }
+  const r7 = ((total - 1) % 7) + 1, r12 = ((total - 1) % 12) + 1, p = pl(ABJAD_PLANETS[r7 - 1]);
+  $('abRes').innerHTML = `
+    <div class="box"><div class="k">Total</div><div class="v">${total}</div><div class="s">${chars.length} letters</div></div>
+    <div class="box"><div class="k">÷ 7 → planet</div><div class="v">${p.sym} ${p.en} <span class="ar2" style="font-family:'Amiri',serif;color:var(--accent)">${p.ar}</span></div><div class="s">remainder ${r7}</div></div>
+    <div class="box" style="grid-column:1/-1"><div class="k">÷ 12 → sign</div><div class="v">${SIGNS[r12-1][0]} <span style="font-family:'Amiri',serif;color:var(--accent)">${SIGNS_AR[r12-1]}</span></div><div class="s">${SIGNS[r12-1][1]} · remainder ${r12}</div></div>`;
+}
+function showTab(t){
+  state.tab = t; save();
+  ['now','hours','me','ref'].forEach(k => $('tab-' + k).classList.toggle('hide', k !== t));
+  document.querySelectorAll('#tabs button').forEach(b => {
+    const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+  });
+}
 
 /* ================= CONTROLS ================= */
 function initControls(){
@@ -562,6 +999,24 @@ function initControls(){
     const h = hijriFor(Date.now()); if (h) $('lunarDay').value = h.day; renderNow(); renderMoon(); };
   $('zodiac').value = state.zodiac;
   $('zodiac').onchange = e => { state.zodiac = e.target.value; save(); renderMoon(); };
+  // My planet
+  $('meM').innerHTML = HIJRI_MONTHS.map((n, i) => `<option value="${i+1}">${i+1}. ${n}</option>`).join('');
+  $('meIsland').innerHTML = ISLANDS.map(i => `<option>${i[0]}</option>`).join('');
+  const me = state.me || {d:'', m:1, y:'', t:'12:00', island:'Ha. Dhidhoo', adj:0, name:'حسن', mother:''};
+  $('meD').value = me.d || ''; $('meM').value = me.m || 1; $('meY').value = me.y || '';
+  $('meT').value = me.t || '12:00'; $('meIsland').value = me.island || 'Ha. Dhidhoo';
+  $('meAdj').value = String(me.adj || 0); $('meName').value = me.name ?? 'حسن'; $('meMother').value = me.mother || '';
+  const onMe = () => {
+    state.me = {
+      d: parseInt($('meD').value, 10) || '', m: parseInt($('meM').value, 10), y: parseInt($('meY').value, 10) || '',
+      t: $('meT').value || '12:00', island: $('meIsland').value, adj: Number($('meAdj').value),
+      name: $('meName').value.trim(), mother: $('meMother').value.trim()
+    };
+    save(); renderMe(); renderNow(); renderTable();
+  };
+  ['meD','meM','meY','meT','meIsland','meAdj','meName','meMother'].forEach(id => { $(id).onchange = onMe; $(id).oninput = onMe; });
+  if (!state.me){ state.me = me; }
+
   $('lunarDay').oninput = e => { lunarOverride = e.target.value ? Number(e.target.value) : null; renderMoon(); };
 }
 function updatePlace(){
@@ -572,6 +1027,16 @@ function updatePlace(){
 
 /* ================= START ================= */
 initControls();
+renderRefStatic();
+$('abIn').oninput = renderAbjad;
+$('abIn').value = (state.me && state.me.name) || 'حسن';
+renderAbjad();
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.t); window.scrollTo(0, 0); });
+showTab(['now','hours','me','ref'].includes(state.tab) ? state.tab : 'now');
+// settings sheet
+$('openSettings').onclick = () => $('settings').showModal ? $('settings').showModal() : $('settings').setAttribute('open', '');
+$('closeSettings').onclick = () => $('settings').close();
+$('settings').addEventListener('click', e => { if (e.target === $('settings')) $('settings').close(); });
 renderAll();
 setInterval(renderNow, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
