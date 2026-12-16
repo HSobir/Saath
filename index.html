@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Planetary Hours – Maldives</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#0b1020; --card:#131a2e; --card2:#18213a; --line:#243052;
+    --text:#e8ecf6; --muted:#8e9ab8; --accent:#f5b942; --accent2:#5fb3ff;
+    --ok:#4ade80; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+  body{padding:env(safe-area-inset-top) 0 40px}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+  header h1{font-size:1.15rem;margin:0;letter-spacing:.3px}
+  header .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem;text-align:right}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .card h2{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px;font-weight:600}
+
+  /* Now card */
+  .now{display:flex;gap:16px;align-items:center}
+  .sym{width:84px;height:84px;flex:0 0 84px;border-radius:50%;display:grid;place-items:center;
+    font-size:44px;background:radial-gradient(circle at 35% 30%,#ffffff22,#00000000 60%),var(--pc,#333);
+    box-shadow:0 0 30px -4px var(--pc,#333)}
+  .now .name{font-size:1.9rem;font-weight:700;line-height:1.1}
+  .now .ar{font-size:1.35rem;color:var(--accent);margin-top:2px;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif}
+  .now .sub{color:var(--muted);margin-top:4px}
+  .bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:14px 0 6px}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%}
+  .row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+  .next{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .next b{color:var(--text)}
+  .count{font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:700;color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:.82rem;color:var(--muted)}
+  .chip b{color:var(--text);font-weight:600}
+
+  /* Controls */
+  label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 4px}
+  select,input,button{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);
+    border-radius:10px;padding:9px 10px;width:100%}
+  button{cursor:pointer;width:auto;padding:9px 14px}
+  button:hover{border-color:var(--accent2)}
+  button.primary{background:var(--accent);color:#1a1300;border-color:var(--accent);font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .full{grid-column:1/-1}
+  .hide{display:none!important}
+  .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:7px 8px;border-radius:8px}
+  .seg button.on{background:var(--line);color:var(--text)}
+  .note{font-size:.8rem;color:var(--muted);margin-top:8px}
+
+  /* Table */
+  .tbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .tbar input{width:auto;flex:1;min-width:150px}
+  .sunline{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.88rem;margin-bottom:10px}
+  .sunline b{color:var(--text)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  td.n{color:var(--muted);width:34px}
+  td.t{white-space:nowrap}
+  td .p{display:inline-flex;align-items:center;gap:8px}
+  td .dot{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:15px;background:var(--pc)}
+  td .tar{color:var(--muted);font-family:"Amiri","Noto Naskh Arabic",serif;margin-left:4px}
+  tr.cur td{background:#f5b94218}
+  tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+  tr.past td{opacity:.55}
+
+  /* Moon */
+  .steps{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-variant-numeric:tabular-nums;margin:6px 0 12px}
+  .steps div:nth-child(odd){color:var(--muted)}
+  .res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .box .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .box .v{font-size:1.15rem;font-weight:700;margin-top:2px}
+  .box .s{font-size:.82rem;color:var(--muted)}
+  footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
+  @media (max-width:520px){
+    .grid,.res{grid-template-columns:1fr}
+    .grid3{grid-template-columns:1fr 1fr}
+    .now .name{font-size:1.6rem}
+    .sym{width:70px;height:70px;flex-basis:70px;font-size:36px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>☉ Planetary Hours <span style="color:var(--muted);font-weight:400">· Sāʿāt</span></h1>
+    <div class="clock"><div id="clock">--:--:--</div><div id="placeName" style="font-size:.8rem"></div></div>
+  </header>
+
+  <!-- NOW -->
+  <section class="card" id="nowCard">
+    <h2 id="nowTitle">Current hour</h2>
+    <div class="now">
+      <div class="sym" id="nowSym">☉</div>
+      <div>
+        <div class="name" id="nowName">—</div>
+        <div class="ar" id="nowAr"></div>
+        <div class="sub" id="nowSub"></div>
+      </div>
+    </div>
+    <div class="bar"><div id="nowBar"></div></div>
+    <div class="row"><span id="nowStart">--:--</span><span id="nowLeft"></span><span id="nowEnd">--:--</span></div>
+    <div class="next">
+      <div>Next: <b id="nextName">—</b> <span id="nextAt" style="color:var(--muted)"></span></div>
+      <div class="count" id="countdown">--:--</div>
+    </div>
+    <div class="chips">
+      <span class="chip">Day: <b id="dayName">—</b></span>
+      <span class="chip">Day ruler: <b id="dayRuler">—</b></span>
+      <span class="chip">Hijri: <b id="hijriChip">—</b></span>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section class="card">
+    <h2>Hours for a date</h2>
+    <div class="tbar">
+      <button id="prevDay" title="Previous day">◀</button>
+      <input type="date" id="datePick">
+      <button id="nextDay" title="Next day">▶</button>
+      <button id="todayBtn" class="primary">Today</button>
+    </div>
+    <div class="sunline">
+      <span>🌅 Sunrise <b id="tRise">--:--</b></span>
+      <span>🌇 Sunset <b id="tSet">--:--</b></span>
+      <span>Day hour <b id="tDayLen">--</b></span>
+      <span>Night hour <b id="tNightLen">--</b></span>
+    </div>
+    <div class="seg" id="dnSeg" style="margin-bottom:10px">
+      <button data-v="day" class="on">☀ Day (12)</button>
+      <button data-v="night">☾ Night (12)</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Time</th><th>Planet</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <!-- MOON SIGN -->
+  <section class="card">
+    <h2>Moon sign · rule of thumb</h2>
+    <div class="grid3">
+      <div>
+        <label>Lunar day</label>
+        <input type="number" id="lunarDay" min="1" max="30">
+      </div>
+      <div>
+        <label>Hijri adjust</label>
+        <select id="hijriAdj">
+          <option value="-2">−2 days</option><option value="-1">−1 day</option>
+          <option value="0" selected>0</option>
+          <option value="1">+1 day</option><option value="2">+2 days</option>
+        </select>
+      </div>
+      <div>
+        <label>Zodiac</label>
+        <select id="zodiac">
+          <option value="sidereal">Sidereal (Lahiri)</option>
+          <option value="tropical">Tropical</option>
+        </select>
+      </div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="res">
+      <div class="box"><div class="k">Sun is in</div><div class="v" id="sunSign">—</div><div class="s" id="sunSignS"></div></div>
+      <div class="box"><div class="k">Rule says Moon is in</div><div class="v" id="ruleSign">—</div><div class="s" id="ruleSignS"></div></div>
+      <div class="box full" style="grid-column:1/-1"><div class="k">Calculated Moon position (check)</div><div class="v" id="calcSign">—</div><div class="s" id="calcSignS"></div></div>
+    </div>
+    <div class="note">Formula: (day × 2 + 5) ÷ 5. Whole number = sign counted from the Sun's sign (Sun's sign = 1). Each 0.2 = 6°. Lunar day comes from the Umm al-Qura calendar. If Maldives sighting differs, use Hijri adjust or type the day yourself.</div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="card">
+    <h2>Location &amp; method</h2>
+    <div class="grid">
+      <div class="full">
+        <label>Island</label>
+        <select id="island"></select>
+      </div>
+      <div id="customBox" class="full hide">
+        <div class="grid3">
+          <div><label>Latitude</label><input type="number" step="0.0001" id="cLat"></div>
+          <div><label>Longitude</label><input type="number" step="0.0001" id="cLon"></div>
+          <div><label>UTC offset (h)</label><input type="number" step="0.5" id="cTz" value="5"></div>
+        </div>
+      </div>
+      <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="gpsBtn">📍 Use my location</button>
+        <span class="note" id="gpsMsg" style="margin:auto 0"></span>
+      </div>
+      <div class="full">
+        <label>Hour length</label>
+        <div class="seg" id="methodSeg">
+          <button data-v="equal" class="on">Equal parts (÷ 12)</button>
+          <button data-v="fixed">Fixed 60 min</button>
+        </div>
+      </div>
+    </div>
+    <div class="note">Island coordinates are approximate. A few km makes only seconds of difference. Times are shown in the location's time (Maldives = UTC+5).</div>
+  </section>
+
+  <footer>Chaldean order: Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · Works offline</footer>
+</div>
+
+<script>
+/* ================= DATA ================= */
+// Chaldean order starting from Sun
+const PLANETS = [
+  {id:'shams',    en:'Shams',    eng:'Sun',     ar:'الشمس',   sym:'☉', c:'#d9901a'},
+  {id:'zuhra',    en:'Zuhra',    eng:'Venus',   ar:'الزهرة',  sym:'♀', c:'#2f9e6b'},
+  {id:'utarid',   en:'ʿUṭārid',  eng:'Mercury', ar:'عطارد',   sym:'☿', c:'#7a6bd6'},
+  {id:'qamar',    en:'Qamar',    eng:'Moon',    ar:'القمر',   sym:'☽', c:'#5b7fa8'},
+  {id:'zuhal',    en:'Zuḥal',    eng:'Saturn',  ar:'زحل',     sym:'♄', c:'#555b6e'},
+  {id:'mushtari', en:'Mushtarī', eng:'Jupiter', ar:'المشتري', sym:'♃', c:'#2f6fd0'},
+  {id:'mirrikh',  en:'Mirrīkh',  eng:'Mars',    ar:'المريخ',  sym:'♂', c:'#c2413a'}
+];
+// Day ruler index (into PLANETS) by JS weekday 0=Sun
+const DAY_RULER = [0, 3, 6, 2, 5, 1, 4]; // Sun Shams, Mon Qamar, Tue Mirrikh, Wed Utarid, Thu Mushtari, Fri Zuhra, Sat Zuhal
+const WEEKDAYS = [
+  ['Sunday','Aadheettha'],['Monday','Homa'],['Tuesday','Angaara'],['Wednesday','Buddha'],
+  ['Thursday','Buraasfathi'],['Friday','Hukuru'],['Saturday','Honihiru']
+];
+const SIGNS = [
+  ['Ḥamal','Aries'],['Thawr','Taurus'],['Jawzāʾ','Gemini'],['Saraṭān','Cancer'],
+  ['Asad','Leo'],['Sunbula','Virgo'],['Mīzān','Libra'],['ʿAqrab','Scorpio'],
+  ['Qaws','Sagittarius'],['Jady','Capricorn'],['Dalw','Aquarius'],['Ḥūt','Pisces']
+];
+const ISLANDS = [
+  ['Malé',4.1755,73.5093],['Hulhumalé',4.2120,73.5400],['Vilimalé',4.1720,73.4850],
+  ['Ha. Dhidhoo',6.8874,73.1140],['Ha. Hoarafushi',6.9820,72.8950],['Ha. Ihavandhoo',6.9530,72.9280],
+  ['HDh. Kulhudhuffushi',6.6223,73.0700],['HDh. Hanimaadhoo',6.7480,73.1700],
+  ['Sh. Funadhoo',6.1500,73.2900],['N. Manadhoo',5.7670,73.4100],['R. Ungoofaaru',5.6680,73.0300],
+  ['B. Eydhafushi',5.1030,73.0700],['Lh. Naifaru',5.4440,73.3660],['K. Thulusdhoo',4.3740,73.6500],
+  ['K. Maafushi',3.9420,73.4900],['AA. Rasdhoo',4.2630,72.9910],['ADh. Mahibadhoo',3.7570,72.9690],
+  ['V. Felidhoo',3.4710,73.5470],['M. Muli',2.9170,73.5800],['F. Nilandhoo',3.0570,72.8900],
+  ['Dh. Kudahuvadhoo',2.6710,72.8940],['Th. Veymandoo',2.1880,73.0950],['L. Fonadhoo',1.8340,73.5030],
+  ['GA. Viligili',0.7570,73.4350],['GDh. Thinadhoo',0.5300,72.9960],['Gn. Fuvahmulah',-0.2980,73.4240],
+  ['S. Hithadhoo (Addu)',-0.6150,73.0930]
+];
+
+/* ================= STATE ================= */
+const LS = 'planetaryHours.v1';
+const state = Object.assign({
+  island:'Ha. Dhidhoo', lat:6.8874, lon:73.1140, tz:5,
+  method:'equal', hijriAdj:0, zodiac:'sidereal'
+}, safeLoad());
+let viewDate = null;          // {y,m,d} shown in table
+let dnView = null;            // 'day' | 'night' (null = auto)
+let lunarOverride = null;     // user-typed lunar day
+
+function safeLoad(){ try{ return JSON.parse(localStorage.getItem(LS))||{} }catch(e){ return {} } }
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(state)) }catch(e){} }
+
+/* ================= SUN (SunCalc algorithm) ================= */
+const RAD = Math.PI/180, DAYMS = 864e5, J1970 = 2440588, J2000 = 2451545, E = RAD*23.4397;
+const toDays = ms => ms/DAYMS - 0.5 + J1970 - J2000;
+const fromJulian = j => (j + 0.5 - J1970) * DAYMS;
+const solarMeanAnomaly = d => RAD*(357.5291 + 0.98560028*d);
+function eclipticLongitude(M){
+  const C = RAD*(1.9148*Math.sin(M) + 0.02*Math.sin(2*M) + 0.0003*Math.sin(3*M));
+  return M + C + RAD*102.9372 + Math.PI;
+}
+const declination = l => Math.asin(Math.sin(E)*Math.sin(l));
+const J0 = 0.0009;
+function sunRiseSet(noonMs, lat, lon){
+  const lw = -lon*RAD, phi = lat*RAD, d = toDays(noonMs);
+  const n = Math.round(d - J0 - lw/(2*Math.PI));
+  const ds = J0 + lw/(2*Math.PI) + n;
+  const M = solarMeanAnomaly(ds), L = eclipticLongitude(M), dec = declination(L);
+  const Jnoon = J2000 + ds + 0.0053*Math.sin(M) - 0.0069*Math.sin(2*L);
+  const h0 = -0.833*RAD;
+  const w = Math.acos((Math.sin(h0) - Math.sin(phi)*Math.sin(dec)) / (Math.cos(phi)*Math.cos(dec)));
+  const a = J0 + (w + lw)/(2*Math.PI) + n;
+  const Jset = J2000 + a + 0.0053*Math.sin(M) - 0.0069*Math.sin(2*L);
+  const Jrise = Jnoon - (Jset - Jnoon);
+  return {rise: fromJulian(Jrise), set: fromJulian(Jset)};
+}
+function sunLongitudeDeg(ms){
+  const L = eclipticLongitude(solarMeanAnomaly(toDays(ms)));
+  return norm360(L/RAD);
+}
+function moonLongitudeDeg(ms){
+  const d = toDays(ms);
+  const L = RAD*(218.316 + 13.176396*d), M = RAD*(134.963 + 13.064993*d);
+  return norm360((L + RAD*6.289*Math.sin(M))/RAD);
+}
+const norm360 = x => ((x % 360) + 360) % 360;
+const ayanamsa = ms => 23.853 + (new Date(ms).getUTCFullYear() - 2000 + new Date(ms).getUTCMonth()/12) * 0.013969;
+
+/* ================= DATE HELPERS (location time) ================= */
+const tzMs = () => state.tz * 3600e3;
+function localYMD(ms){ const t = new Date(ms + tzMs()); return {y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate()}; }
+function addDays(o, k){ const t = new Date(Date.UTC(o.y, o.m-1, o.d + k)); return {y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate()}; }
+const weekday = o => new Date(Date.UTC(o.y, o.m-1, o.d)).getUTCDay();
+const ymdStr = o => `${o.y}-${String(o.m).padStart(2,'0')}-${String(o.d).padStart(2,'0')}`;
+const sameYMD = (a,b) => a.y===b.y && a.m===b.m && a.d===b.d;
+function sunFor(o){ return sunRiseSet(Date.UTC(o.y, o.m-1, o.d, 12) - tzMs(), state.lat, state.lon); }
+function fmt(ms, sec){
+  const t = new Date(ms + tzMs());
+  const p = n => String(n).padStart(2,'0');
+  return p(t.getUTCHours()) + ':' + p(t.getUTCMinutes()) + (sec ? ':' + p(t.getUTCSeconds()) : '');
+}
+function dur(ms){
+  ms = Math.max(0, ms); const s = Math.floor(ms/1000);
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`;
+}
+
+/* ================= PLANETARY HOURS ================= */
+// Returns 24 slots for the planetary "day" that starts at sunrise of date o
+function slotsFor(o){
+  const s0 = sunFor(o), s1 = sunFor(addDays(o, 1));
+  const start = DAY_RULER[weekday(o)];
+  const slots = [];
+  if (state.method === 'equal'){
+    const dl = (s0.set - s0.rise)/12, nl = (s1.rise - s0.set)/12;
+    for (let i = 0; i < 12; i++) slots.push({start:s0.rise + i*dl, end:s0.rise + (i+1)*dl, night:false, n:i+1});
+    for (let i = 0; i < 12; i++) slots.push({start:s0.set + i*nl, end:s0.set + (i+1)*nl, night:true, n:i+1});
+  } else {
+    // 24 fixed 60-minute hours from sunrise; the last one stretches/shrinks to the next sunrise
+    let dn = 0, nn = 0;
+    for (let i = 0; i < 24; i++){
+      const t = s0.rise + i*3600e3;
+      const end = i === 23 ? s1.rise : t + 3600e3;
+      const night = t >= s0.set - 1;
+      slots.push({start:t, end, night, n: night ? ++nn : ++dn});
+    }
+  }
+  slots.forEach((s, i) => s.p = (start + i) % 7);
+  return {slots, sun:s0, nextSun:s1, ruler:start, date:o};
+}
+function currentInfo(now){
+  const today = localYMD(now);
+  for (const o of [today, addDays(today, -1)]){
+    const info = slotsFor(o);
+    const idx = info.slots.findIndex(s => now >= s.start && now < s.end);
+    if (idx >= 0) return {info, idx};
+  }
+  return null;
+}
+
+/* ================= HIJRI ================= */
+function hijriFor(ms){
+  // Islamic day starts at sunset, so after local sunset the next Hijri day has begun
+  const o = localYMD(ms);
+  const s = sunFor(o);
+  const base = ms >= s.set ? addDays(o, 1) : o;
+  const adj = addDays(base, Number(state.hijriAdj) || 0);
+  const dt = new Date(Date.UTC(adj.y, adj.m-1, adj.d, 12));
+  for (const cal of ['islamic-umalqura', 'islamic-civil', 'islamic']){
+    try{
+      const f = new Intl.DateTimeFormat('en-u-ca-' + cal + '-nu-latn', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
+      if (f.resolvedOptions().calendar.indexOf('islamic') !== 0) continue;
+      const parts = f.formatToParts(dt);
+      const g = t => (parts.find(p => p.type === t) || {}).value;
+      const day = parseInt(g('day'), 10);
+      if (day) return {day, text: `${day} ${g('month')} ${String(g('year')).replace(/\D/g,'')}`};
+    }catch(e){}
+  }
+  return null;
+}
+
+/* ================= RENDER ================= */
+const $ = id => document.getElementById(id);
+const pl = i => PLANETS[i];
+
+function renderNow(){
+  const now = Date.now();
+  $('clock').textContent = fmt(now, true);
+  const cur = currentInfo(now);
+  if (!cur){ $('nowName').textContent = 'No sunrise/sunset'; return; }
+  const {info, idx} = cur, s = info.slots[idx], p = pl(s.p);
+  const next = info.slots[idx+1] || slotsFor(addDays(info.date, 1)).slots[0];
+  $('nowTitle').textContent = `Current hour · ${s.night ? 'Night' : 'Day'} hour ${s.n}`;
+  $('nowSym').textContent = p.sym; $('nowSym').style.setProperty('--pc', p.c);
+  $('nowName').textContent = p.en;
+  $('nowAr').textContent = p.ar;
+  $('nowSub').textContent = p.eng;
+  $('nowStart').textContent = fmt(s.start); $('nowEnd').textContent = fmt(s.end);
+  $('nowBar').style.width = (100 * (now - s.start) / (s.end - s.start)).toFixed(2) + '%';
+  $('nowLeft').textContent = Math.round((s.end - s.start)/60000) + ' min hour';
+  $('nextName').textContent = `${pl(next.p).sym} ${pl(next.p).en}`;
+  $('nextAt').textContent = 'at ' + fmt(next.start);
+  $('countdown').textContent = dur(s.end - now);
+  const wd = weekday(info.date);
+  $('dayName').textContent = `${WEEKDAYS[wd][0]} (${WEEKDAYS[wd][1]})${s.night ? ' night' : ''}`;
+  $('dayRuler').textContent = `${pl(info.ruler).sym} ${pl(info.ruler).en}`;
+  const h = hijriFor(now);
+  $('hijriChip').textContent = h ? h.text : 'n/a';
+  if (lunarOverride == null && h && document.activeElement !== $('lunarDay')) $('lunarDay').value = h.day;
+  // keep table highlight fresh once per minute
+  if (Math.floor(now/60000) !== renderNow._m){ renderNow._m = Math.floor(now/60000); renderTable(); renderMoon(); }
+}
+
+function renderTable(){
+  const now = Date.now();
+  if (!viewDate) viewDate = currentInfo(now)?.info.date || localYMD(now);
+  $('datePick').value = ymdStr(viewDate);
+  const info = slotsFor(viewDate);
+  const s0 = info.sun, s1 = info.nextSun;
+  $('tRise').textContent = fmt(s0.rise); $('tSet').textContent = fmt(s0.set);
+  const dl = (s0.set - s0.rise)/12, nl = (s1.rise - s0.set)/12;
+  $('tDayLen').textContent = state.method === 'equal' ? (dl/60000).toFixed(1) + ' min' : '60 min';
+  $('tNightLen').textContent = state.method === 'equal' ? (nl/60000).toFixed(1) + ' min' : '60 min';
+  // auto pick day/night tab based on now
+  let view = dnView;
+  if (!view){
+    const cur = info.slots.find(s => now >= s.start && now < s.end);
+    view = cur && cur.night ? 'night' : 'day';
+  }
+  [...$('dnSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const rows = info.slots.filter(s => s.night === (view === 'night')).map(s => {
+    const p = pl(s.p);
+    const cls = now >= s.start && now < s.end ? 'cur' : (now >= s.end ? 'past' : '');
+    return `<tr class="${cls}"><td class="n">${s.n}</td><td class="t">${fmt(s.start)}–${fmt(s.end)}</td>
+      <td><span class="p"><span class="dot" style="--pc:${p.c}">${p.sym}</span><b>${p.en}</b>
+      <span style="color:var(--muted)">${p.eng}</span><span class="tar">${p.ar}</span></span></td></tr>`;
+  }).join('');
+  $('tbody').innerHTML = rows || '<tr><td colspan="3">No hours</td></tr>';
+}
+
+function ordinal(n){ const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); }
+function signText(lon){
+  const i = Math.floor(lon/30), deg = lon - i*30;
+  return {i, deg, name: `${SIGNS[i][0]} (${SIGNS[i][1]})`};
+}
+function renderMoon(){
+  const now = Date.now();
+  let d = parseInt($('lunarDay').value, 10);
+  if (!d || d < 1){ $('steps').innerHTML = ''; return; }
+  const x2 = d*2, p5 = x2 + 5, q = p5/5;
+  const whole = Math.floor(p5/5), rem = p5 % 5, deg = rem*6;
+  $('steps').innerHTML = `
+    <div>Lunar day</div><div><b>${d}</b></div>
+    <div>× 2</div><div>${x2}</div>
+    <div>+ 5</div><div>${p5}</div>
+    <div>÷ 5</div><div><b>${q.toFixed(1)}</b> → ${whole} signs, remainder ${rem} × 6 = ${deg}°</div>`;
+  const ay = state.zodiac === 'sidereal' ? ayanamsa(now) : 0;
+  const sun = signText(norm360(sunLongitudeDeg(now) - ay));
+  $('sunSign').textContent = sun.name;
+  $('sunSignS').textContent = `${sun.deg.toFixed(1)}° in sign`;
+  const ri = (sun.i + whole - 1) % 12;
+  $('ruleSign').textContent = `${SIGNS[ri][0]} (${SIGNS[ri][1]})`;
+  $('ruleSignS').textContent = `${ordinal(whole)} sign counting ${SIGNS[sun.i][0]} as 1 · about ${deg}° in`;
+  const moon = signText(norm360(moonLongitudeDeg(now) - ay));
+  const el = norm360(moonLongitudeDeg(now) - sunLongitudeDeg(now));
+  $('calcSign').textContent = `${moon.name} · ${moon.deg.toFixed(1)}°`;
+  $('calcSignS').textContent = `Moon is ${el.toFixed(0)}° ahead of the Sun (≈ ${(el/12.19).toFixed(1)} days old) · ${state.zodiac === 'sidereal' ? 'ayanamsa ' + ay.toFixed(2) + '°' : 'tropical'}`;
+}
+
+function renderAll(){ renderNow(); renderTable(); renderMoon(); }
+
+/* ================= CONTROLS ================= */
+function initControls(){
+  const sel = $('island');
+  sel.innerHTML = ISLANDS.map(i => `<option>${i[0]}</option>`).join('') + '<option value="__custom">Custom / GPS…</option>';
+  const known = ISLANDS.find(i => i[0] === state.island);
+  sel.value = known ? state.island : '__custom';
+  $('customBox').classList.toggle('hide', !!known);
+  $('cLat').value = state.lat; $('cLon').value = state.lon; $('cTz').value = state.tz;
+  updatePlace();
+
+  sel.onchange = () => {
+    const isl = ISLANDS.find(i => i[0] === sel.value);
+    if (isl){ Object.assign(state, {island:isl[0], lat:isl[1], lon:isl[2], tz:5}); }
+    else { state.island = '__custom'; }
+    $('customBox').classList.toggle('hide', !!isl);
+    $('cLat').value = state.lat; $('cLon').value = state.lon; $('cTz').value = state.tz;
+    save(); updatePlace(); viewDate = null; renderAll();
+  };
+  const onCustom = () => {
+    const la = parseFloat($('cLat').value), lo = parseFloat($('cLon').value), tz = parseFloat($('cTz').value);
+    if (isFinite(la) && Math.abs(la) < 66 && isFinite(lo) && isFinite(tz)){
+      Object.assign(state, {island:'__custom', lat:la, lon:lo, tz}); save(); updatePlace(); viewDate = null; renderAll();
+    }
+  };
+  ['cLat','cLon','cTz'].forEach(id => $(id).onchange = onCustom);
+
+  $('gpsBtn').onclick = () => {
+    if (!navigator.geolocation){ $('gpsMsg').textContent = 'GPS not available'; return; }
+    $('gpsMsg').textContent = 'Locating…';
+    navigator.geolocation.getCurrentPosition(p => {
+      const tz = -new Date().getTimezoneOffset()/60;
+      Object.assign(state, {island:'__custom', lat:+p.coords.latitude.toFixed(4), lon:+p.coords.longitude.toFixed(4), tz});
+      sel.value = '__custom'; $('customBox').classList.remove('hide');
+      $('cLat').value = state.lat; $('cLon').value = state.lon; $('cTz').value = state.tz;
+      $('gpsMsg').textContent = `Set to ${state.lat}, ${state.lon}`;
+      save(); updatePlace(); viewDate = null; renderAll();
+    }, err => { $('gpsMsg').textContent = 'Could not get location: ' + err.message; }, {enableHighAccuracy:true, timeout:15000});
+  };
+
+  [...$('methodSeg').children].forEach(b => {
+    b.classList.toggle('on', b.dataset.v === state.method);
+    b.onclick = () => { state.method = b.dataset.v; save();
+      [...$('methodSeg').children].forEach(x => x.classList.toggle('on', x === b)); renderAll(); };
+  });
+  [...$('dnSeg').children].forEach(b => b.onclick = () => { dnView = b.dataset.v; renderTable(); });
+
+  $('datePick').onchange = e => {
+    const [y,m,d] = e.target.value.split('-').map(Number);
+    if (y){ viewDate = {y,m,d}; dnView = null; renderTable(); }
+  };
+  $('prevDay').onclick = () => { viewDate = addDays(viewDate, -1); dnView = null; renderTable(); };
+  $('nextDay').onclick = () => { viewDate = addDays(viewDate, 1); dnView = null; renderTable(); };
+  $('todayBtn').onclick = () => { viewDate = null; dnView = null; renderTable(); };
+
+  $('hijriAdj').value = String(state.hijriAdj);
+  $('hijriAdj').onchange = e => { state.hijriAdj = Number(e.target.value); save(); lunarOverride = null;
+    const h = hijriFor(Date.now()); if (h) $('lunarDay').value = h.day; renderNow(); renderMoon(); };
+  $('zodiac').value = state.zodiac;
+  $('zodiac').onchange = e => { state.zodiac = e.target.value; save(); renderMoon(); };
+  $('lunarDay').oninput = e => { lunarOverride = e.target.value ? Number(e.target.value) : null; renderMoon(); };
+}
+function updatePlace(){
+  $('placeName').textContent = state.island === '__custom'
+    ? `${state.lat.toFixed(3)}, ${state.lon.toFixed(3)} · UTC${state.tz >= 0 ? '+' : ''}${state.tz}`
+    : state.island;
+}
+
+/* ================= START ================= */
+initControls();
+renderAll();
+setInterval(renderNow, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:'){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
