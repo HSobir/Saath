@@ -211,6 +211,16 @@
   .grabber{width:40px;height:4px;border-radius:9px;background:var(--border);margin:8px auto 0}
   @media (min-width:640px){ dialog{border-radius:18px;margin:auto} }
 
+  .best{display:grid;gap:8px}
+  .bt{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:var(--radius-sm);
+    background:var(--card-2);border:1px solid var(--border)}
+  .bt.now{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,var(--card-2))}
+  .bt .rk{width:22px;text-align:center;font-weight:800;color:var(--primary);font-size:1.05rem}
+  .bt .pn{display:flex;align-items:center;gap:10px;min-width:0}
+  .bt .tm{font-weight:700;font-variant-numeric:tabular-nums}
+  .bt .sm{font-size:.78rem;color:var(--muted)}
+  .bt .when{text-align:right;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bt.now .when{color:var(--good);font-weight:700}
   footer{color:var(--muted-2);font-size:.75rem;text-align:center;margin:22px 0 10px}
 
   @media (max-width:520px){
@@ -276,6 +286,12 @@
       </div>
 
       <div class="mynext-card"><div class="mynext" id="meNext"></div></div>
+    </section>
+
+    <section class="card" id="bestCard">
+      <div class="card-h"><h3>Best times</h3><span class="desc">next 24 h · 6 am – 10 pm</span></div>
+      <div class="best" id="bestList"></div>
+      <div class="note">Ranked by traditional nature: Mushtarī (Greater Fortune) first, then Zuhra (Lesser Fortune), then Shams and Qamar. Your ★ planet breaks ties.</div>
     </section>
 
     <section class="card">
@@ -411,7 +427,7 @@
     </section>
   </div>
 
-  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v7</footer>
+  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v8</footer>
 </main>
 
 <!-- ================= SETTINGS SHEET ================= -->
@@ -743,6 +759,34 @@ function renderMyNext(now, info, idx){
     : `★ Your next ${p.en} hour: <b>${fmt(s.start)}–${fmt(s.end)}</b> (in ${dur(s.start - now)})`;
 }
 
+/* ================= BEST TIMES ================= */
+const SCORE = {mushtari:10, zuhra:8, shams:5, qamar:5, utarid:3, zuhal:0, mirrikh:0};
+function renderBest(now){
+  const el = $('bestList'); if (!el) return;
+  const cur = currentInfo(now); if (!cur) { el.innerHTML = ''; return; }
+  const slots = cur.info.slots.concat(slotsFor(addDays(cur.info.date, 1)).slots, slotsFor(addDays(cur.info.date, 2)).slots);
+  const minOfDay = ms => { const t = new Date(ms + tzMs()); return t.getUTCHours()*60 + t.getUTCMinutes(); };
+  const myP = ME && !ME.err ? ME.hourPlanet : -1;
+  const cand = slots.filter(s => s.end > now && s.start < now + 24*3600e3).filter(s => {
+    // keep hours whose middle falls in waking time (06:00–22:00)
+    const m = minOfDay((s.start + s.end)/2); return m >= 360 && m <= 1320;
+  }).map(s => ({...s, score: SCORE[pl(s.p).id] + (s.p === myP ? 0.5 : 0)}));
+  cand.sort((a, b) => b.score - a.score || a.start - b.start);
+  const top = cand.slice(0, 3).sort((a, b) => a.start - b.start);
+  const today = localYMD(now);
+  el.innerHTML = top.map((s, i) => {
+    const p = pl(s.p), on = now >= s.start && now < s.end;
+    const sameDay = sameYMD(localYMD(s.start), today);
+    const when = on ? 'Now · ' + Math.max(1, Math.round((s.end - now)/60000)) + 'm left' : (m => 'in ' + (m >= 60 ? Math.floor(m/60) + 'h ' : '') + (m % 60) + 'm')(Math.max(1, Math.round((s.start - now)/60000)));
+    return `<div class="bt${on ? ' now' : ''}">
+      <div class="rk">${i + 1}</div>
+      <div class="pn"><span class="dot" style="--pc:${p.c}">${p.sym}</span>
+        <div><div class="tm">${fmt(s.start)}–${fmt(s.end)} ${sameDay ? '' : '<span class="sm">tomorrow</span>'}</div>
+        <div class="sm">${p.en}${s.p === myP ? ' <span class="star">★</span>' : ''} · ${p.rank.split(' · ').pop()}</div></div></div>
+      <div class="when">${when}</div></div>`;
+  }).join('') || '<div class="note">No waking hours found.</div>';
+}
+
 /* ================= DIAL ================= */
 // 24h clock face: noon at top, midnight at bottom. Segments = the 24 planetary hours from sunrise.
 const R_OUT = 150, R_IN = 118, R_NAT = 155;
@@ -835,7 +879,7 @@ function renderNow(){
   $('hijriChip').textContent = h ? h.text : 'n/a';
   if (lunarOverride == null && h && document.activeElement !== $('lunarDay')) $('lunarDay').value = h.day;
   // keep table highlight fresh once per minute
-  if (Math.floor(now/60000) !== renderNow._m){ renderNow._m = Math.floor(now/60000); renderTable(); renderMoon(); }
+  if (Math.floor(now/60000) !== renderNow._m){ renderNow._m = Math.floor(now/60000); renderTable(); renderMoon(); renderBest(now); }
 }
 
 function renderTable(){
