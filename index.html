@@ -83,12 +83,24 @@
   .box .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
   .box .v{font-size:1.15rem;font-weight:700;margin-top:2px}
   .box .s{font-size:.82rem;color:var(--muted)}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:99px;
+    color:var(--nc);background:color-mix(in srgb,var(--nc) 15%,transparent);border:1px solid color-mix(in srgb,var(--nc) 40%,transparent);white-space:nowrap}
+  .fortune{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card2);border-left:3px solid var(--nc)}
+  .fortune .rk{font-weight:700;color:var(--nc)}
+  .fortune div{font-size:.88rem;margin-top:3px}
+  .fortune .av{color:var(--muted)}
+  tr td.nat{width:10px;padding:0}
+  tr td.nat i{display:block;width:4px;height:26px;border-radius:2px;background:var(--nc)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:10px}
+  .legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--nc);margin-right:5px}
   footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   @media (max-width:520px){
     .grid,.res{grid-template-columns:1fr}
     .grid3{grid-template-columns:1fr 1fr}
     .now .name{font-size:1.6rem}
     .sym{width:70px;height:70px;flex-basis:70px;font-size:36px}
+    td .en2{display:none}
+    th,td{padding:8px 4px}
   }
 </style>
 </head>
@@ -109,6 +121,11 @@
         <div class="ar" id="nowAr"></div>
         <div class="sub" id="nowSub"></div>
       </div>
+    </div>
+    <div class="fortune" id="fortune">
+      <span class="rk" id="fRank"></span>
+      <div><b>Good for:</b> <span id="fGood"></span></div>
+      <div class="av" id="fAvoid"></div>
     </div>
     <div class="bar"><div id="nowBar"></div></div>
     <div class="row"><span id="nowStart">--:--</span><span id="nowLeft"></span><span id="nowEnd">--:--</span></div>
@@ -143,9 +160,15 @@
       <button data-v="night">☾ Night (12)</button>
     </div>
     <table>
-      <thead><tr><th>#</th><th>Time</th><th>Planet</th></tr></thead>
+      <thead><tr><th>#</th><th>Time</th><th>Planet</th><th></th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
+    <div class="legend">
+      <span style="--nc:#4ade80">Saʿd (fortunate)</span>
+      <span style="--nc:#f87171">Naḥs (unfortunate)</span>
+      <span style="--nc:#a3acc4">Mixed / neutral</span>
+    </div>
+    <div class="note">Traditional meanings only, from classical Arabic sources. Not scientific, and many scholars discourage acting on them.</div>
   </section>
 
   <!-- MOON SIGN -->
@@ -217,14 +240,26 @@
 <script>
 /* ================= DATA ================= */
 // Chaldean order starting from Sun
+const NATURE = {
+  good:{label:'Saʿd · Fortunate', c:'#4ade80'},
+  bad:{label:'Naḥs · Unfortunate', c:'#f87171'},
+  mixed:{label:'Mixed', c:'#a3acc4'}
+};
 const PLANETS = [
-  {id:'shams',    en:'Shams',    eng:'Sun',     ar:'الشمس',   sym:'☉', c:'#d9901a'},
-  {id:'zuhra',    en:'Zuhra',    eng:'Venus',   ar:'الزهرة',  sym:'♀', c:'#2f9e6b'},
-  {id:'utarid',   en:'ʿUṭārid',  eng:'Mercury', ar:'عطارد',   sym:'☿', c:'#7a6bd6'},
-  {id:'qamar',    en:'Qamar',    eng:'Moon',    ar:'القمر',   sym:'☽', c:'#5b7fa8'},
-  {id:'zuhal',    en:'Zuḥal',    eng:'Saturn',  ar:'زحل',     sym:'♄', c:'#555b6e'},
-  {id:'mushtari', en:'Mushtarī', eng:'Jupiter', ar:'المشتري', sym:'♃', c:'#2f6fd0'},
-  {id:'mirrikh',  en:'Mirrīkh',  eng:'Mars',    ar:'المريخ',  sym:'♂', c:'#c2413a'}
+  {id:'shams',    en:'Shams',    eng:'Sun',     ar:'الشمس',   sym:'☉', c:'#d9901a', nat:'mixed', rank:'Mixed, leaning fortunate',
+    good:'Meeting rulers or bosses, seeking position or honour, authority matters', avoid:'Secret or hidden matters'},
+  {id:'zuhra',    en:'Zuhra',    eng:'Venus',   ar:'الزهرة',  sym:'♀', c:'#2f9e6b', nat:'good', rank:'Saʿd al-aṣghar · Lesser Fortune',
+    good:'Marriage and love, family, friendship, reconciliation, clothes and jewellery, celebrations', avoid:''},
+  {id:'utarid',   en:'ʿUṭārid',  eng:'Mercury', ar:'عطارد',   sym:'☿', c:'#7a6bd6', nat:'mixed', rank:'Neutral · takes the nature of what it is with',
+    good:'Writing, study, accounts, contracts, letters, learning', avoid:''},
+  {id:'qamar',    en:'Qamar',    eng:'Moon',    ar:'القمر',   sym:'☽', c:'#5b7fa8', nat:'mixed', rank:'Mixed, leaning fortunate',
+    good:'Travel (especially by sea), trade, dealing with people, short tasks, home matters', avoid:''},
+  {id:'zuhal',    en:'Zuḥal',    eng:'Saturn',  ar:'زحل',     sym:'♄', c:'#555b6e', nat:'bad', rank:'Naḥs al-akbar · Greater Misfortune',
+    good:'Heavy, slow, lasting work: foundations, farming, digging, land matters', avoid:'Starting anything new'},
+  {id:'mushtari', en:'Mushtarī', eng:'Jupiter', ar:'المشتري', sym:'♃', c:'#2f6fd0', nat:'good', rank:'Saʿd al-akbar · Greater Fortune',
+    good:'Almost anything important: new work, business, meeting officials, asking favours, marriage, travel, religious matters', avoid:''},
+  {id:'mirrikh',  en:'Mirrīkh',  eng:'Mars',    ar:'المريخ',  sym:'♂', c:'#c2413a', nat:'bad', rank:'Naḥs al-aṣghar · Lesser Misfortune',
+    good:'Traditionally: conflict, cutting, fire, surgery, hunting, facing enemies', avoid:'Starting things, agreements, peace-making'}
 ];
 // Day ruler index (into PLANETS) by JS weekday 0=Sun
 const DAY_RULER = [0, 3, 6, 2, 5, 1, 4]; // Sun Shams, Mon Qamar, Tue Mirrikh, Wed Utarid, Thu Mushtari, Fri Zuhra, Sat Zuhal
@@ -387,11 +422,16 @@ function renderNow(){
   $('nowSym').textContent = p.sym; $('nowSym').style.setProperty('--pc', p.c);
   $('nowName').textContent = p.en;
   $('nowAr').textContent = p.ar;
-  $('nowSub').textContent = p.eng;
+  $('nowSub').innerHTML = `${p.eng} &nbsp;<span class="tag" style="--nc:${NATURE[p.nat].c}">${NATURE[p.nat].label}</span>`;
+  $('fortune').style.setProperty('--nc', NATURE[p.nat].c);
+  $('fRank').textContent = p.rank;
+  $('fGood').textContent = p.good;
+  $('fAvoid').textContent = p.avoid ? 'Avoid: ' + p.avoid : '';
   $('nowStart').textContent = fmt(s.start); $('nowEnd').textContent = fmt(s.end);
   $('nowBar').style.width = (100 * (now - s.start) / (s.end - s.start)).toFixed(2) + '%';
   $('nowLeft').textContent = Math.round((s.end - s.start)/60000) + ' min hour';
-  $('nextName').textContent = `${pl(next.p).sym} ${pl(next.p).en}`;
+  const np = pl(next.p);
+  $('nextName').innerHTML = `${np.sym} ${np.en} <span class="tag" style="--nc:${NATURE[np.nat].c}">${np.nat === 'good' ? 'Saʿd' : np.nat === 'bad' ? 'Naḥs' : 'Mixed'}</span>`;
   $('nextAt').textContent = 'at ' + fmt(next.start);
   $('countdown').textContent = dur(s.end - now);
   const wd = weekday(info.date);
@@ -426,9 +466,10 @@ function renderTable(){
     const cls = now >= s.start && now < s.end ? 'cur' : (now >= s.end ? 'past' : '');
     return `<tr class="${cls}"><td class="n">${s.n}</td><td class="t">${fmt(s.start)}–${fmt(s.end)}</td>
       <td><span class="p"><span class="dot" style="--pc:${p.c}">${p.sym}</span><b>${p.en}</b>
-      <span style="color:var(--muted)">${p.eng}</span><span class="tar">${p.ar}</span></span></td></tr>`;
+      <span class="en2" style="color:var(--muted)">${p.eng}</span><span class="tar">${p.ar}</span></span></td>
+      <td class="nat" style="--nc:${NATURE[p.nat].c}" title="${NATURE[p.nat].label}"><i></i></td></tr>`;
   }).join('');
-  $('tbody').innerHTML = rows || '<tr><td colspan="3">No hours</td></tr>';
+  $('tbody').innerHTML = rows || '<tr><td colspan="4">No hours</td></tr>';
 }
 
 function ordinal(n){ const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); }

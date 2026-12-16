@@ -1,5 +1,5 @@
 // Offline cache for Planetary Hours. Bump VERSION after you change index.html.
-const VERSION = 'ph-v1';
+const VERSION = 'ph-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
