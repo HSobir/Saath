@@ -454,8 +454,13 @@
 
     <section class="card">
       <div class="card-h"><h3>Planets</h3><span class="desc">al-kawākib al-sabʿa</span></div>
+      <div class="seg" id="pOrderSeg" style="margin-bottom:10px">
+        <button data-v="week" class="on">By weekday</button>
+        <button data-v="chaldean">By hour order</button>
+      </div>
       <table class="ref"><thead><tr><th>Planet</th><th>Day</th><th>Nature</th></tr></thead><tbody id="refPlanets"></tbody></table>
-      <div class="note">Listed in Chaldean order, the order the hours follow. In the abjad ÷ 7 method, remainders 1–7 are counted Zuḥal, Mushtarī, Mirrīkh, Shams, Zuhra, ʿUṭārid, Qamar.</div>
+      <div class="note" id="pOrderNote"></div>
+      <div class="note">In the abjad ÷ 7 method, remainders 1–7 are counted Zuḥal, Mushtarī, Mirrīkh, Shams, Zuhra, ʿUṭārid, Qamar.</div>
     </section>
 
     <section class="card">
@@ -470,7 +475,7 @@
     </section>
   </div>
 
-  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v10</footer>
+  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v11</footer>
 </main>
 
 <!-- ================= SETTINGS SHEET ================= -->
@@ -972,12 +977,25 @@ function renderAll(){ renderMe(); renderNow(); renderTable(); renderMoon(); }
 function renderRefStatic(){
   $('mnemo').innerHTML = MNEMONIC.map(m => `<span>${m[0]}<small>${m[1]}</small></span>`).join('');
   $('letters').innerHTML = LETTERS.map(l => `<div class="lt" data-ch="${l[0]}"><div class="a">${l[0]}</div><div class="v">${l[2]}</div><div class="nm">${l[1]}</div></div>`).join('');
-  $('refPlanets').innerHTML = PLANETS.map((p, i) => {
+  renderPlanetRef();
+  _refRest();
+  document.querySelectorAll('#pOrderSeg button').forEach(b => b.onclick = () => { state.pOrder = b.dataset.v; save(); renderPlanetRef(); });
+}
+function renderPlanetRef(){
+  const order = state.pOrder === 'chaldean' ? PLANETS.map((_, i) => i) : DAY_RULER; // DAY_RULER is Sunday→Saturday
+  $('pOrderNote').textContent = state.pOrder === 'chaldean'
+    ? 'Chaldean order: the order the planetary hours follow, one after another. That is why the weekdays look jumbled here.'
+    : 'Sunday to Saturday. Each weekday is ruled by the planet of its first hour after sunrise.';
+  document.querySelectorAll('#pOrderSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (state.pOrder === 'chaldean' ? 'chaldean' : 'week')));
+  $('refPlanets').innerHTML = order.map(i => {
+    const p = PLANETS[i];
     const days = DAY_RULER.map((r, d) => r === i ? WEEKDAYS[d][0] + ' (' + WEEKDAYS[d][1] + ')' : null).filter(Boolean).join(', ');
     return `<tr><td><span class="p"><span class="dot" style="--pc:${p.c}">${p.sym}</span><b>${p.en}</b></span>
       <div class="note" style="margin:2px 0 0">${p.eng} <span class="ar2">${p.ar}</span></div></td><td>${days}</td>
       <td><span class="tag" style="--nc:${NATURE[p.nat].c}">${p.rank}</span></td></tr>`;
   }).join('');
+}
+function _refRest(){
   $('refSigns').innerHTML = SIGNS.map((g, i) => {
     const r = pl(SIGN_RULER[i]);
     return `<tr><td class="n">${i+1}</td><td><b>${g[0]}</b><span class="ar2">${SIGNS_AR[i]}</span><div class="note" style="margin:2px 0 0">${g[1]}</div></td>
