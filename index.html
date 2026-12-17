@@ -106,32 +106,39 @@
   .now-head .count{display:flex;flex-direction:column;align-items:flex-end;font-size:1.35rem;color:var(--primary);margin:0;line-height:1.1}
   .now-head .count small{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 
-  /* vertical hour strip */
-  .strip-h{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px;font-size:.75rem;color:var(--muted);
+  /* horizontal hour strip */
+  .strip-h{display:flex;align-items:center;gap:6px;margin:18px 2px 10px;font-size:.75rem;color:var(--muted);
     text-transform:uppercase;letter-spacing:.08em;font-weight:650}
-  .sm-btn{height:30px;font-size:.75rem;padding:0 10px;text-transform:none;letter-spacing:0}
-  .strip{position:relative;height:330px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;
-    display:flex;flex-direction:column;gap:8px;padding:4px 2px;border-radius:var(--radius-sm);
-    -webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 22px),transparent)}
-  .strip::-webkit-scrollbar{width:4px}.strip::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
-  .sep{flex:none;display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted);font-weight:650;padding:6px 4px 0;scroll-snap-align:start}
-  .sep::after{content:'';flex:1;height:1px;background:var(--border)}
-  .hc{flex:none;position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;
-    padding:10px 12px 10px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);scroll-snap-align:center;overflow:hidden}
-  .hc::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--nc)}
-  .hc .dot{width:30px;height:30px;flex-basis:30px}
-  .hc .ti{font-weight:650;font-variant-numeric:tabular-nums;font-size:.95rem}
-  .hc .pn{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hc .pn b{color:var(--fg);font-weight:600}
-  .hc .pn .tar{font-size:.95rem}
-  .hc .rt{text-align:right;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .strip-h > span{flex:1}
+  .sm-btn{height:32px;font-size:.75rem;padding:0 10px;text-transform:none;letter-spacing:0}
+  .sm-btn.ic{width:32px;padding:0;font-size:1rem}
+  .strip{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+    padding:6px 2px 12px;scroll-padding:0 40%;scrollbar-width:thin;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 28px),transparent)}
+  .strip > *{min-width:0}
+  .strip::-webkit-scrollbar{height:4px}.strip::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
+  .sep{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
+    border-radius:12px;border:1px dashed var(--border);color:var(--muted);font-size:.7rem;font-weight:650;line-height:1.2;scroll-snap-align:center}
+  .sep b{font-size:1.3rem;color:var(--primary);font-weight:400}
+  .hc{flex:0 0 116px;position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 12px 14px;border-radius:14px;
+    background:var(--card-2);border:1px solid var(--border);scroll-snap-align:center;overflow:hidden;transition:transform .2s}
+  .hc::before{content:'';position:absolute;left:10px;right:10px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--nc)}
+  .hc .top{display:flex;align-items:center;justify-content:space-between}
+  .hc .dot{width:34px;height:34px;flex-basis:34px;font-size:17px}
+  .hc .hn{font-size:.7rem;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums}
+  .hc .ti{font-weight:700;font-variant-numeric:tabular-nums;font-size:.92rem;letter-spacing:-.01em}
+  .hc .nm{font-weight:650;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hc .ar2{display:block;margin:0;font-size:1.05rem;line-height:1.1}
+  .hc .ft{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+  .hc .ft .tag{font-size:.64rem;padding:1px 7px}
+  .hc .ft .rt{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .hc.past{opacity:.42}
-  .hc.cur{background:color-mix(in srgb,var(--pc) 16%,var(--card-2));border-color:color-mix(in srgb,var(--pc) 60%,var(--border));
-    box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 40%,transparent),0 8px 24px -10px var(--pc);padding-top:14px;padding-bottom:16px}
-  .hc.cur .ti{font-size:1.05rem}
-  .hc.cur .rt{color:var(--fg);font-weight:700}
+  .hc.cur{flex-basis:146px;background:color-mix(in srgb,var(--pc) 16%,var(--card-2));border-color:color-mix(in srgb,var(--pc) 65%,var(--border));
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 40%,transparent),0 10px 26px -12px var(--pc)}
+  .hc.cur .ti{font-size:1rem}
+  .hc.cur .ft .rt{color:var(--fg);font-weight:700}
   .hc .pg{position:absolute;left:0;bottom:0;height:3px;background:var(--pc);border-radius:0 3px 0 0}
-  .hc .now-pill{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.08em;color:#09090b;background:var(--fg);border-radius:99px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  .hc .now-pill{font-size:.6rem;font-weight:800;letter-spacing:.08em;color:#09090b;background:var(--fg);border-radius:99px;padding:1px 6px}
   .sym{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#fff;
     background:radial-gradient(circle at 35% 30%,#ffffff40,transparent 60%),var(--pc,#444);box-shadow:0 0 34px -2px var(--pc,#444)}
   .now-title{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:650;margin:8px 0 0}
@@ -302,9 +309,11 @@
 
       <div class="strip-h">
         <span>Today's 24 hours</span>
-        <button class="btn sm-btn" id="stripNow" type="button">Jump to now</button>
+        <button class="btn sm-btn ic" id="stripPrev" type="button" aria-label="Previous hours">‹</button>
+        <button class="btn sm-btn" id="stripNow" type="button">Now</button>
+        <button class="btn sm-btn ic" id="stripNext" type="button" aria-label="Next hours">›</button>
       </div>
-      <div class="strip" id="hourStrip" tabindex="0" aria-label="Today's planetary hours, scroll vertically"></div>
+      <div class="strip" id="hourStrip" tabindex="0" aria-label="Today's planetary hours, swipe sideways"></div>
 
       <div class="fortune" id="fortune">
         <span class="rk" id="fRank"></span>
@@ -461,7 +470,7 @@
     </section>
   </div>
 
-  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v9</footer>
+  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v10</footer>
 </main>
 
 <!-- ================= SETTINGS SHEET ================= -->
@@ -826,8 +835,8 @@ let _stripKey = null;
 function scrollStripToCurrent(smooth){
   const box = $('hourStrip'), cur = box && box.querySelector('.hc.cur');
   if (!cur) return;
-  const top = cur.offsetTop - box.clientHeight/2 + cur.offsetHeight/2;
-  box.scrollTo({top, behavior: smooth ? 'smooth' : 'auto'});
+  const left = cur.offsetLeft - box.offsetLeft - box.clientWidth/2 + cur.offsetWidth/2;
+  box.scrollTo({left, behavior: smooth ? 'smooth' : 'auto'});
 }
 function renderDial(now, info, idx){
   const box = $('hourStrip'); if (!box) return;
@@ -840,17 +849,16 @@ function renderDial(now, info, idx){
     info.slots.forEach((s, i) => {
       if (s.night !== lastNight){
         lastNight = s.night;
-        html += `<div class="sep">${s.night ? '☾ Night · from sunset ' + fmt(s.start) : '☀ Day · from sunrise ' + fmt(s.start)}</div>`;
+        html += `<div class="sep"><b>${s.night ? '☾' : '☀'}</b>${s.night ? 'Night' : 'Day'}<br>${fmt(s.start)}</div>`;
       }
       const p = pl(s.p), cur = i === idx, past = s.end <= now;
       const mins = Math.round((s.end - s.start)/60000);
       html += `<div class="hc${cur ? ' cur' : ''}${past ? ' past' : ''}" style="--pc:${p.c};--nc:${NATURE[p.nat].c}" data-i="${i}">
-        <span class="dot" style="--pc:${p.c}">${p.sym}</span>
-        <div style="min-width:0">
-          <div class="ti">${fmt(s.start)} – ${fmt(s.end)}${cur ? '<span class="now-pill">NOW</span>' : ''}</div>
-          <div class="pn"><b>${p.en}</b>${s.p === myP ? '<span class="star">★</span>' : ''} · ${p.nat === 'good' ? 'Saʿd' : p.nat === 'bad' ? 'Naḥs' : 'Mixed'} <span class="tar">${p.ar}</span></div>
-        </div>
-        <div class="rt">${cur ? '<span id="stripLeft"></span>' : (s.night ? 'N' : 'D') + s.n + ' · ' + mins + 'm'}</div>
+        <div class="top"><span class="dot" style="--pc:${p.c}">${p.sym}</span>${cur ? '<span class="now-pill">NOW</span>' : `<span class="hn">${s.night ? 'N' : 'D'}${s.n}</span>`}</div>
+        <div class="ti">${fmt(s.start)}–${fmt(s.end)}</div>
+        <div><div class="nm">${p.en}${s.p === myP ? '<span class="star">★</span>' : ''}</div><span class="ar2">${p.ar}</span></div>
+        <div class="ft"><span class="tag" style="--nc:${NATURE[p.nat].c}">${p.nat === 'good' ? 'Saʿd' : p.nat === 'bad' ? 'Naḥs' : 'Mixed'}</span>
+          <span class="rt">${cur ? '<span id="stripLeft"></span>' : mins + 'm'}</span></div>
         ${cur ? '<div class="pg" id="stripPg"></div>' : ''}
       </div>`;
     });
@@ -1098,6 +1106,13 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { showT
 showTab(['now','hours','me','ref'].includes(state.tab) ? state.tab : 'now');
 // settings sheet
 $('stripNow').onclick = () => scrollStripToCurrent(true);
+const stripBy = dir => { const b = $('hourStrip'); b.scrollBy({left: dir * b.clientWidth * 0.8, behavior: 'smooth'}); };
+$('stripPrev').onclick = () => stripBy(-1);
+$('stripNext').onclick = () => stripBy(1);
+$('hourStrip').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight'){ e.preventDefault(); stripBy(1); }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); stripBy(-1); }
+});
 $('openSettings').onclick = () => $('settings').showModal ? $('settings').showModal() : $('settings').setAttribute('open', '');
 $('closeSettings').onclick = () => $('settings').close();
 $('settings').addEventListener('click', e => { if (e.target === $('settings')) $('settings').close(); });
