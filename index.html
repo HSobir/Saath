@@ -97,11 +97,41 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px}
 
   /* ===== NOW: hero dial ===== */
-  .hero{padding:8px 18px 18px}
-  .dial-wrap{position:relative;width:min(330px,86vw);aspect-ratio:1;margin:8px auto 4px}
-  .dial-wrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .dial-center{position:absolute;inset:22%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-    background:radial-gradient(circle at 50% 35%,#ffffff0a,transparent 70%),var(--card);border:1px solid var(--border)}
+  .hero{padding:18px}
+  .now-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+  .now-info{min-width:0}
+  .now-head .now-title{margin:0}
+  .now-head .name .ar{margin-left:4px}
+  .now-head .sub-row{justify-content:flex-start;margin:4px 0 0}
+  .now-head .count{display:flex;flex-direction:column;align-items:flex-end;font-size:1.35rem;color:var(--primary);margin:0;line-height:1.1}
+  .now-head .count small{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+
+  /* vertical hour strip */
+  .strip-h{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px;font-size:.75rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.08em;font-weight:650}
+  .sm-btn{height:30px;font-size:.75rem;padding:0 10px;text-transform:none;letter-spacing:0}
+  .strip{position:relative;height:330px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;
+    display:flex;flex-direction:column;gap:8px;padding:4px 2px;border-radius:var(--radius-sm);
+    -webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 22px),transparent)}
+  .strip::-webkit-scrollbar{width:4px}.strip::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
+  .sep{flex:none;display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted);font-weight:650;padding:6px 4px 0;scroll-snap-align:start}
+  .sep::after{content:'';flex:1;height:1px;background:var(--border)}
+  .hc{flex:none;position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;
+    padding:10px 12px 10px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);scroll-snap-align:center;overflow:hidden}
+  .hc::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--nc)}
+  .hc .dot{width:30px;height:30px;flex-basis:30px}
+  .hc .ti{font-weight:650;font-variant-numeric:tabular-nums;font-size:.95rem}
+  .hc .pn{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hc .pn b{color:var(--fg);font-weight:600}
+  .hc .pn .tar{font-size:.95rem}
+  .hc .rt{text-align:right;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hc.past{opacity:.42}
+  .hc.cur{background:color-mix(in srgb,var(--pc) 16%,var(--card-2));border-color:color-mix(in srgb,var(--pc) 60%,var(--border));
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 40%,transparent),0 8px 24px -10px var(--pc);padding-top:14px;padding-bottom:16px}
+  .hc.cur .ti{font-size:1.05rem}
+  .hc.cur .rt{color:var(--fg);font-weight:700}
+  .hc .pg{position:absolute;left:0;bottom:0;height:3px;background:var(--pc);border-radius:0 3px 0 0}
+  .hc .now-pill{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.08em;color:#09090b;background:var(--fg);border-radius:99px;padding:1px 6px;margin-left:6px;vertical-align:2px}
   .sym{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#fff;
     background:radial-gradient(circle at 35% 30%,#ffffff40,transparent 60%),var(--pc,#444);box-shadow:0 0 34px -2px var(--pc,#444)}
   .now-title{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:650;margin:8px 0 0}
@@ -260,17 +290,21 @@
   <!-- ================= NOW ================= -->
   <div id="tab-now" role="tabpanel">
     <section class="card hero" id="nowCard">
-      <div class="dial-wrap">
-        <svg id="dial" viewBox="-160 -160 320 320" aria-label="24-hour planetary dial"></svg>
-        <div class="dial-center">
-          <div class="sym" id="nowSym">☉</div>
+      <div class="now-head">
+        <div class="sym" id="nowSym">☉</div>
+        <div class="now-info">
           <div class="now-title" id="nowTitle">Current hour</div>
-          <div class="name" id="nowName">—</div>
-          <div class="ar" id="nowAr"></div>
-          <div class="count"><span id="countdown">--:--</span> <small>left</small></div>
+          <div class="name"><span id="nowName">—</span> <span class="ar" id="nowAr"></span></div>
+          <div class="sub-row" id="nowSub"></div>
         </div>
+        <div class="count"><span id="countdown">--:--</span><small>left</small></div>
       </div>
-      <div class="sub-row" id="nowSub"></div>
+
+      <div class="strip-h">
+        <span>Today's 24 hours</span>
+        <button class="btn sm-btn" id="stripNow" type="button">Jump to now</button>
+      </div>
+      <div class="strip" id="hourStrip" tabindex="0" aria-label="Today's planetary hours, scroll vertically"></div>
 
       <div class="fortune" id="fortune">
         <span class="rk" id="fRank"></span>
@@ -427,7 +461,7 @@
     </section>
   </div>
 
-  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v8</footer>
+  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v9</footer>
 </main>
 
 <!-- ================= SETTINGS SHEET ================= -->
@@ -787,60 +821,45 @@ function renderBest(now){
   }).join('') || '<div class="note">No waking hours found.</div>';
 }
 
-/* ================= DIAL ================= */
-// 24h clock face: noon at top, midnight at bottom. Segments = the 24 planetary hours from sunrise.
-const R_OUT = 150, R_IN = 118, R_NAT = 155;
-function angOf(ms){ const t = new Date(ms + tzMs()); const m = t.getUTCHours()*60 + t.getUTCMinutes() + t.getUTCSeconds()/60;
-  return (m / 1440) * 2*Math.PI + Math.PI; } // midnight bottom
-function pt(r, a){ return [r*Math.sin(a), -r*Math.cos(a)]; }
-function arc(r1, r2, a1, a2){
-  if (a2 < a1) a2 += 2*Math.PI;
-  const large = a2 - a1 > Math.PI ? 1 : 0;
-  const [x1,y1] = pt(r2, a1), [x2,y2] = pt(r2, a2), [x3,y3] = pt(r1, a2), [x4,y4] = pt(r1, a1);
-  return `M${x1.toFixed(2)},${y1.toFixed(2)}A${r2},${r2} 0 ${large} 1 ${x2.toFixed(2)},${y2.toFixed(2)}L${x3.toFixed(2)},${y3.toFixed(2)}A${r1},${r1} 0 ${large} 0 ${x4.toFixed(2)},${y4.toFixed(2)}Z`;
+/* ================= HOUR STRIP (vertical cards) ================= */
+let _stripKey = null;
+function scrollStripToCurrent(smooth){
+  const box = $('hourStrip'), cur = box && box.querySelector('.hc.cur');
+  if (!cur) return;
+  const top = cur.offsetTop - box.clientHeight/2 + cur.offsetHeight/2;
+  box.scrollTo({top, behavior: smooth ? 'smooth' : 'auto'});
 }
-let _dialKey = null;
 function renderDial(now, info, idx){
-  const svg = $('dial'); if (!svg) return;
-  const key = info.date.y + '-' + info.date.m + '-' + info.date.d + state.method + state.lat + state.lon + idx + (ME && !ME.err ? ME.hourPlanet : '');
-  if (key !== _dialKey){
-    _dialKey = key;
-    let g = '';
-    // night shading (sunset→sunrise)
-    g += `<circle r="${R_OUT + 8}" fill="none" stroke="#ffffff06" stroke-width="1"/>`;
-    // hour ticks
-    for (let h = 0; h < 24; h++){
-      const a = (h/24)*2*Math.PI + Math.PI, [x1,y1] = pt(R_IN - 4, a), [x2,y2] = pt(R_IN - (h % 6 ? 8 : 13), a);
-      g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${h % 6 ? '#3f3f46' : '#71717a'}" stroke-width="${h % 6 ? 1 : 1.6}"/>`;
-    }
-    [['12',0],['18',Math.PI/2],['00',Math.PI],['06',-Math.PI/2]].forEach(([t,a]) => {
-      const [x,y] = pt(R_IN - 24, a);
-      g += `<text x="${x}" y="${y}" fill="#71717a" font-size="10" font-weight="600" text-anchor="middle" dominant-baseline="central">${t}</text>`;
-    });
+  const box = $('hourStrip'); if (!box) return;
+  const myP = ME && !ME.err ? ME.hourPlanet : -1;
+  const key = [info.date.y, info.date.m, info.date.d, state.method, state.lat, state.lon, idx, myP].join('|');
+  if (key !== _stripKey){
+    const first = _stripKey === null;
+    _stripKey = key;
+    let html = '', lastNight = null;
     info.slots.forEach((s, i) => {
-      const p = pl(s.p), a1 = angOf(s.start) + 0.006, a2 = angOf(s.end) - 0.006;
-      const cur = i === idx, mine = ME && !ME.err && ME.hourPlanet === s.p;
-      const past = s.end <= now;
-      g += `<path d="${arc(R_IN, cur ? R_OUT + 6 : R_OUT, a1, a2)}" fill="${p.c}" opacity="${cur ? 1 : past ? .28 : .62}"${cur ? ' filter="url(#glow)"' : ''}/>`;
-      g += `<path d="${arc(R_NAT, R_NAT + 3, a1, a2)}" fill="${NATURE[p.nat].c}" opacity="${past ? .25 : .7}"/>`;
-      const mid = (a1 + (a2 < a1 ? a2 + 2*Math.PI : a2)) / 2, [sx, sy] = pt((R_IN + R_OUT)/2 + (cur ? 3 : 0), mid);
-      g += `<text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" fill="#fff" font-size="${cur ? 14 : 11}" text-anchor="middle" dominant-baseline="central" opacity="${past ? .5 : .95}">${p.sym}</text>`;
-      if (mine){ const [mx,my] = pt(R_NAT + 12, mid);
-        g += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" fill="#f5b942" font-size="10" text-anchor="middle" dominant-baseline="central">★</text>`; }
+      if (s.night !== lastNight){
+        lastNight = s.night;
+        html += `<div class="sep">${s.night ? '☾ Night · from sunset ' + fmt(s.start) : '☀ Day · from sunrise ' + fmt(s.start)}</div>`;
+      }
+      const p = pl(s.p), cur = i === idx, past = s.end <= now;
+      const mins = Math.round((s.end - s.start)/60000);
+      html += `<div class="hc${cur ? ' cur' : ''}${past ? ' past' : ''}" style="--pc:${p.c};--nc:${NATURE[p.nat].c}" data-i="${i}">
+        <span class="dot" style="--pc:${p.c}">${p.sym}</span>
+        <div style="min-width:0">
+          <div class="ti">${fmt(s.start)} – ${fmt(s.end)}${cur ? '<span class="now-pill">NOW</span>' : ''}</div>
+          <div class="pn"><b>${p.en}</b>${s.p === myP ? '<span class="star">★</span>' : ''} · ${p.nat === 'good' ? 'Saʿd' : p.nat === 'bad' ? 'Naḥs' : 'Mixed'} <span class="tar">${p.ar}</span></div>
+        </div>
+        <div class="rt">${cur ? '<span id="stripLeft"></span>' : (s.night ? 'N' : 'D') + s.n + ' · ' + mins + 'm'}</div>
+        ${cur ? '<div class="pg" id="stripPg"></div>' : ''}
+      </div>`;
     });
-    // sunrise / sunset markers
-    [[info.sun.rise,'☀'],[info.sun.set,'☾']].forEach(([t, ic]) => {
-      const a = angOf(t), [x1,y1] = pt(R_IN - 2, a), [x2,y2] = pt(R_NAT + 4, a), [lx,ly] = pt(R_NAT + 20, a);
-      g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fafafa" stroke-width="1.2" opacity=".55"/>`;
-      g += `<text x="${lx}" y="${ly}" fill="#f5b942" font-size="12" text-anchor="middle" dominant-baseline="central">${ic}</text>`;
-    });
-    svg.innerHTML = `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${g}<g id="hand"></g>`;
+    box.innerHTML = html;
+    requestAnimationFrame(() => scrollStripToCurrent(!first));
   }
-  // hand
-  const a = angOf(now), [x1,y1] = pt(R_IN - 30, a), [x2,y2] = pt(R_NAT + 8, a);
-  $('hand').innerHTML = `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#fafafa" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="${x2.toFixed(2)}" cy="${y2.toFixed(2)}" r="4" fill="#f5b942" stroke="#09090b" stroke-width="2"/>`;
+  const s = info.slots[idx];
+  const pg = $('stripPg'); if (pg) pg.style.width = (100 * (now - s.start) / (s.end - s.start)).toFixed(2) + '%';
+  const lf = $('stripLeft'); if (lf) lf.textContent = Math.max(1, Math.ceil((s.end - now)/60000)) + 'm left';
 }
 
 /* ================= RENDER ================= */
@@ -1075,9 +1094,10 @@ renderRefStatic();
 $('abIn').oninput = renderAbjad;
 $('abIn').value = (state.me && state.me.name) || 'حسن';
 renderAbjad();
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.t); window.scrollTo(0, 0); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.t); window.scrollTo(0, 0); if (b.dataset.t === 'now') scrollStripToCurrent(false); });
 showTab(['now','hours','me','ref'].includes(state.tab) ? state.tab : 'now');
 // settings sheet
+$('stripNow').onclick = () => scrollStripToCurrent(true);
 $('openSettings').onclick = () => $('settings').showModal ? $('settings').showModal() : $('settings').setAttribute('open', '');
 $('closeSettings').onclick = () => $('settings').close();
 $('settings').addEventListener('click', e => { if (e.target === $('settings')) $('settings').close(); });
