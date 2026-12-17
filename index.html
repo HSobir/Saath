@@ -106,6 +106,65 @@
   .now-head .count{display:flex;flex-direction:column;align-items:flex-end;font-size:1.35rem;color:var(--primary);margin:0;line-height:1.1}
   .now-head .count small{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 
+  /* ===== Minimal dashboard ===== */
+  .dash{padding-top:18px}
+  .dline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:0 2px 18px}
+  .dline b{color:var(--fg);font-weight:600}
+  .dline .pip{width:8px;height:8px;border-radius:50%;background:var(--pc)}
+  .dline .ar2{margin:0;font-size:1rem}
+  .dline .hj{margin-left:auto;font-variant-numeric:tabular-nums}
+  .hero2{padding:4px 2px 8px}
+  .h-top{display:flex;align-items:center;gap:10px}
+  .hero2 .sym{width:34px;height:34px;font-size:18px;box-shadow:0 0 22px -4px var(--pc)}
+  .hero2 .now-title{margin:0}
+  .h-name{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:10px}
+  .h-name #nowName{font-size:clamp(2.4rem,11vw,3.4rem);font-weight:750;letter-spacing:-.035em;line-height:1}
+  .h-name .ar{font-size:1.6rem}
+  .h-sub{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--muted);font-size:.9rem}
+  .h-count{margin-top:18px;font-size:.85rem;color:var(--muted)}
+  .h-count span{font-size:1.5rem;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;margin-right:2px}
+  .hero2 .bar{height:3px;margin:10px 0 6px}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 4px}
+  .tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 11px;min-width:0}
+  .tile .k{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:650}
+  .tile .v{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:650;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .v i{font-style:normal;width:18px;height:18px;flex:0 0 18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;background:var(--pc)}
+  .tile .s{font-size:.78rem;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.35}
+  .tile.on{border-color:color-mix(in srgb,var(--good) 50%,var(--border))}
+  .tile.on .s{color:var(--good)}
+  .dash .strip-h{margin-top:22px}
+  .acc{margin-top:18px;border-top:1px solid var(--border)}
+  .acc details{border-bottom:1px solid var(--border)}
+  .acc summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px;cursor:pointer;font-weight:600;font-size:.95rem}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc summary::after{content:'›';color:var(--muted);font-size:1.2rem;transition:transform .2s;margin-left:6px}
+  .acc details[open] summary::after{transform:rotate(90deg)}
+  .acc .sum-r{margin-left:auto;font-weight:500;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acc details > :not(summary){margin-bottom:14px}
+  .acc .fortune{margin-top:0}
+
+  /* current ruler details */
+  .rd{margin-top:16px;padding:12px 14px;border-radius:12px;border-left:3px solid var(--nc);
+    background:color-mix(in srgb,var(--nc) 7%,transparent)}
+  .rd-rank{font-weight:700;font-size:.95rem;color:var(--nc)}
+  .rd dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:8px 0 0;font-size:.88rem}
+  .rd dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:650;padding-top:3px}
+  .rd dd{margin:0;line-height:1.45}
+  .rd.no-av .rd-av{display:none}
+
+  /* day ruler banner */
+  .day-band{display:flex;align-items:center;gap:12px;margin:-4px -4px 16px;padding:10px 12px;border-radius:12px;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 22%,var(--card-2)),var(--card-2));border:1px solid color-mix(in srgb,var(--pc) 45%,var(--border))}
+  .day-band .dot{width:34px;height:34px;flex-basis:34px;font-size:17px}
+  .day-band .dw{flex:1;min-width:0}
+  .day-band .dl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:650}
+  .day-band .dn{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day-band .dn .sepd{color:var(--muted);font-weight:400;margin:0 6px}
+  .day-band .dr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+  .day-band .dr .ar2{margin:0;font-size:1.1rem;line-height:1.2}
+  .day-band .dl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now-head .now-title::before{content:'Hour · ';}
+
   /* horizontal hour strip */
   .strip-h{display:flex;align-items:center;gap:6px;margin:18px 2px 10px;font-size:.75rem;color:var(--muted);
     text-transform:uppercase;letter-spacing:.08em;font-weight:650}
@@ -295,79 +354,83 @@
 <main class="wrap">
 
   <!-- ================= NOW ================= -->
-  <div id="tab-now" role="tabpanel">
-    <section class="card hero" id="nowCard">
-      <div class="now-head">
-        <div class="sym" id="nowSym">☉</div>
-        <div class="now-info">
-          <div class="now-title" id="nowTitle">Current hour</div>
-          <div class="name"><span id="nowName">—</span> <span class="ar" id="nowAr"></span></div>
-          <div class="sub-row" id="nowSub"></div>
-        </div>
-        <div class="count"><span id="countdown">--:--</span><small>left</small></div>
-      </div>
+  <div id="tab-now" role="tabpanel" class="dash">
 
-      <div class="strip-h">
-        <span>Today's 24 hours</span>
-        <button class="btn sm-btn ic" id="stripPrev" type="button" aria-label="Previous hours">‹</button>
-        <button class="btn sm-btn" id="stripNow" type="button">Now</button>
-        <button class="btn sm-btn ic" id="stripNext" type="button" aria-label="Next hours">›</button>
-      </div>
-      <div class="strip" id="hourStrip" tabindex="0" aria-label="Today's planetary hours, swipe sideways"></div>
+    <!-- day line -->
+    <div class="dline" id="dayBand"></div>
 
-      <div class="fortune" id="fortune">
-        <span class="rk" id="fRank"></span>
-        <div><b>Good for:</b> <span id="fGood"></span></div>
-        <div class="av" id="fAvoid"></div>
-      </div>
-
+    <!-- hero: current hour -->
+    <section class="hero2" id="nowCard">
+      <div class="h-top"><span class="sym" id="nowSym">☉</span><span class="now-title" id="nowTitle">Current hour</span></div>
+      <div class="h-name"><span id="nowName">—</span><span class="ar" id="nowAr"></span></div>
+      <div class="h-sub" id="nowSub"></div>
+      <div class="h-count"><span id="countdown">--:--</span> left</div>
       <div class="bar"><div id="nowBar"></div></div>
-      <div class="row"><span id="nowStart">--:--</span><span id="nowLeft"></span><span id="nowEnd">--:--</span></div>
+      <div class="row"><span id="nowStart">--:--</span><span id="nowEnd">--:--</span></div>
 
-      <div class="next">
-        <div><div class="k">Up next</div><b id="nextName">—</b> <span id="nextAt" style="color:var(--muted)"></span></div>
+      <div class="rd" id="fortune">
+        <div class="rd-rank" id="fRank"></div>
+        <dl>
+          <dt>Good for</dt><dd id="fGood"></dd>
+          <dt class="rd-av">Avoid</dt><dd class="rd-av" id="fAvoid"></dd>
+        </dl>
       </div>
-
-      <div class="mynext-card"><div class="mynext" id="meNext"></div></div>
+      <span class="hide" id="fRankShort"></span>
     </section>
 
-    <section class="card" id="bestCard">
-      <div class="card-h"><h3>Best times</h3><span class="desc">next 24 h · 6 am – 10 pm</span></div>
-      <div class="best" id="bestList"></div>
-      <div class="note">Ranked by traditional nature: Mushtarī (Greater Fortune) first, then Zuhra (Lesser Fortune), then Shams and Qamar. Your ★ planet breaks ties.</div>
-    </section>
+    <!-- tiles -->
+    <div class="tiles">
+      <div class="tile" id="tNext"></div>
+      <div class="tile" id="tMine"></div>
+      <div class="tile" id="tBest"></div>
+    </div>
 
-    <section class="card">
-      <div class="chips">
-        <span class="chip">Day <b id="dayName">—</b></span>
-        <span class="chip">Ruler <b id="dayRuler">—</b></span>
-        <span class="chip">Hijri <b id="hijriChip">—</b></span>
-      </div>
-    </section>
+    <!-- hour strip -->
+    <div class="strip-h">
+      <span>Today</span>
+      <button class="btn sm-btn ic" id="stripPrev" type="button" aria-label="Previous hours">‹</button>
+      <button class="btn sm-btn" id="stripNow" type="button">Now</button>
+      <button class="btn sm-btn ic" id="stripNext" type="button" aria-label="Next hours">›</button>
+    </div>
+    <div class="strip" id="hourStrip" tabindex="0" aria-label="Today's planetary hours, swipe sideways"></div>
 
-    <section class="card">
-      <div class="card-h"><h3>Moon sign · rule of thumb</h3><span class="desc">(day × 2 + 5) ÷ 5</span></div>
-      <div class="grid3">
-        <div><label for="lunarDay">Lunar day</label><input type="number" id="lunarDay" min="1" max="30"></div>
-        <div><label for="hijriAdj">Hijri adjust</label>
-          <select id="hijriAdj">
-            <option value="-2">−2 days</option><option value="-1">−1 day</option>
-            <option value="0" selected>0</option>
-            <option value="1">+1 day</option><option value="2">+2 days</option>
-          </select>
+    <!-- details, folded -->
+    <div class="acc">
+      <details>
+        <summary><span>Best times</span><span class="sum-r">next 24 h</span></summary>
+        <div class="best" id="bestList"></div>
+        <div class="note">Waking hours (6 am – 10 pm), ranked: Mushtarī, then Zuhra, then Shams and Qamar. Your ★ planet breaks ties.</div>
+      </details>
+      <details>
+        <summary><span>Moon sign</span><span class="sum-r" id="moonShort"></span></summary>
+        <div class="grid3">
+          <div><label for="lunarDay">Lunar day</label><input type="number" id="lunarDay" min="1" max="30"></div>
+          <div><label for="hijriAdj">Hijri adjust</label>
+            <select id="hijriAdj">
+              <option value="-2">−2 days</option><option value="-1">−1 day</option>
+              <option value="0" selected>0</option>
+              <option value="1">+1 day</option><option value="2">+2 days</option>
+            </select>
+          </div>
+          <div><label for="zodiac">Zodiac</label>
+            <select id="zodiac"><option value="sidereal">Sidereal</option><option value="tropical">Tropical</option></select>
+          </div>
         </div>
-        <div class="full-sm"><label for="zodiac">Zodiac</label>
-          <select id="zodiac"><option value="sidereal">Sidereal</option><option value="tropical">Tropical</option></select>
+        <div class="steps" id="steps"></div>
+        <div class="res">
+          <div class="box"><div class="k">Sun is in</div><div class="v" id="sunSign">—</div><div class="s" id="sunSignS"></div></div>
+          <div class="box"><div class="k">Rule says Moon is in</div><div class="v" id="ruleSign">—</div><div class="s" id="ruleSignS"></div></div>
+          <div class="box" style="grid-column:1/-1"><div class="k">Calculated Moon position · check</div><div class="v" id="calcSign">—</div><div class="s" id="calcSignS"></div></div>
         </div>
-      </div>
-      <div class="steps" id="steps"></div>
-      <div class="res">
-        <div class="box"><div class="k">Sun is in</div><div class="v" id="sunSign">—</div><div class="s" id="sunSignS"></div></div>
-        <div class="box"><div class="k">Rule says Moon is in</div><div class="v" id="ruleSign">—</div><div class="s" id="ruleSignS"></div></div>
-        <div class="box" style="grid-column:1/-1"><div class="k">Calculated Moon position · check</div><div class="v" id="calcSign">—</div><div class="s" id="calcSignS"></div></div>
-      </div>
-      <div class="note">Whole number = sign counted from the Sun's sign (Sun's sign = 1). Each 0.2 = 6°. The lunar day comes from the Umm al-Qura calendar. If local sighting differs, use Hijri adjust or type the day yourself.</div>
-    </section>
+        <div class="note">(day × 2 + 5) ÷ 5. Whole number = sign counted from the Sun's sign (Sun's sign = 1). Each 0.2 = 6°.</div>
+      </details>
+    </div>
+
+    <!-- kept for the logic; not shown -->
+    <div class="hide" aria-hidden="true">
+      <span id="nowLeft"></span><b id="nextName"></b><span id="nextAt"></span><div id="meNext"></div>
+      <b id="dayName"></b><b id="dayRuler"></b><b id="hijriChip"></b>
+    </div>
   </div>
 
   <!-- ================= HOURS ================= -->
@@ -475,7 +538,7 @@
     </section>
   </div>
 
-  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v11</footer>
+  <footer>Shams → Zuhra → ʿUṭārid → Qamar → Zuḥal → Mushtarī → Mirrīkh · works offline · v14</footer>
 </main>
 
 <!-- ================= SETTINGS SHEET ================= -->
@@ -807,6 +870,38 @@ function renderMyNext(now, info, idx){
     : `★ Your next ${p.en} hour: <b>${fmt(s.start)}–${fmt(s.end)}</b> (in ${dur(s.start - now)})`;
 }
 
+/* ================= DASHBOARD TILES ================= */
+let _bestTop = [];
+const inMin = ms => { const m = Math.max(1, Math.round(ms/60000)); return (m >= 60 ? Math.floor(m/60) + 'h ' : '') + (m % 60) + 'm'; };
+function tileHTML(k, p, title, sub){
+  return `<div class="k">${k}</div><div class="v"><i style="--pc:${p.c}">${p.sym}</i>${title}</div><div class="s">${sub}</div>`;
+}
+function renderTiles(now, info, idx){
+  const next = info.slots[idx+1] || slotsFor(addDays(info.date, 1)).slots[0], np = pl(next.p);
+  $('tNext').innerHTML = tileHTML('Next', np, np.en, `${fmt(next.start)}<br>in ${inMin(next.start - now)}`);
+  const tm = $('tMine');
+  if (ME && !ME.err){
+    const all = info.slots.slice(idx).concat(slotsFor(addDays(info.date, 1)).slots);
+    const s = all.find(x => x.p === ME.hourPlanet), p = pl(ME.hourPlanet);
+    const on = s && now >= s.start;
+    tm.classList.toggle('on', !!on);
+    tm.innerHTML = s ? tileHTML('Your ★', p, p.en, on ? 'Now<br>' + inMin(s.end - now) + ' left' : `${fmt(s.start)}<br>in ${inMin(s.start - now)}`) : '';
+  } else {
+    tm.classList.remove('on');
+    tm.innerHTML = `<div class="k">Your ★</div><div class="v">—</div><div class="s">Set in Me tab</div>`;
+  }
+  if (!_bestTop.length || _bestTop.every(x => x.end <= now)) renderBest(now);
+  const b = _bestTop.find(x => x.end > now), tb = $('tBest');
+  if (b){
+    const p = pl(b.p), on = now >= b.start;
+    tb.classList.toggle('on', on);
+    tb.innerHTML = tileHTML('Best', p, p.en, on ? 'Now<br>' + inMin(b.end - now) + ' left' : `${fmt(b.start)}<br>in ${inMin(b.start - now)}`);
+  } else tb.innerHTML = '';
+  const cp = pl(info.slots[idx].p);
+  $('fRankShort').innerHTML = `<span class="tag" style="--nc:${NATURE[cp.nat].c}">${cp.nat === 'good' ? 'Saʿd' : cp.nat === 'bad' ? 'Naḥs' : 'Mixed'}</span>`;
+  const rs = $('ruleSign'); if (rs) $('moonShort').textContent = rs.textContent !== '—' ? rs.textContent : '';
+}
+
 /* ================= BEST TIMES ================= */
 const SCORE = {mushtari:10, zuhra:8, shams:5, qamar:5, utarid:3, zuhal:0, mirrikh:0};
 function renderBest(now){
@@ -821,6 +916,7 @@ function renderBest(now){
   }).map(s => ({...s, score: SCORE[pl(s.p).id] + (s.p === myP ? 0.5 : 0)}));
   cand.sort((a, b) => b.score - a.score || a.start - b.start);
   const top = cand.slice(0, 3).sort((a, b) => a.start - b.start);
+  _bestTop = top;
   const today = localYMD(now);
   el.innerHTML = top.map((s, i) => {
     const p = pl(s.p), on = now >= s.start && now < s.end;
@@ -887,6 +983,12 @@ function renderNow(){
   const {info, idx} = cur, s = info.slots[idx], p = pl(s.p);
   const next = info.slots[idx+1] || slotsFor(addDays(info.date, 1)).slots[0];
   $('nowTitle').textContent = `${s.night ? '☾ Night' : '☀ Day'} hour ${s.n}`;
+  { const rp = pl(info.ruler), wdi = weekday(info.date), band = $('dayBand');
+    const hj = hijriFor(now);
+    band.innerHTML = `<span class="pip" style="--pc:${rp.c}"></span><b>${WEEKDAYS[wdi][0]}${s.night ? ' night' : ''}</b>
+      <span>–</span><b>${rp.sym} ${rp.en}</b><span class="ar2">${rp.ar}</span>
+      <span class="hj">${hj ? hj.text : ''}</span>`; }
+  renderTiles(now, info, idx);
   renderDial(now, info, idx);
   $('nowSym').textContent = p.sym; $('nowSym').style.setProperty('--pc', p.c);
   $('nowName').innerHTML = p.en + (ME && !ME.err && ME.hourPlanet === s.p ? '<span class="star" title="Your planet">★</span>' : '');
@@ -895,7 +997,8 @@ function renderNow(){
   $('fortune').style.setProperty('--nc', NATURE[p.nat].c);
   $('fRank').textContent = p.rank;
   $('fGood').textContent = p.good;
-  $('fAvoid').textContent = p.avoid ? 'Avoid: ' + p.avoid : '';
+  $('fAvoid').textContent = p.avoid || '';
+  $('fortune').classList.toggle('no-av', !p.avoid);
   $('nowStart').textContent = fmt(s.start); $('nowEnd').textContent = fmt(s.end);
   $('nowBar').style.width = (100 * (now - s.start) / (s.end - s.start)).toFixed(2) + '%';
   $('nowLeft').textContent = Math.round((s.end - s.start)/60000) + ' min hour';
